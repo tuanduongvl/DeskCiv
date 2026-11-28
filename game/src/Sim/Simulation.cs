@@ -1049,6 +1049,26 @@ public sealed class Simulation
             // The mill may stand well out of town: allow a long search so the walk there finds a way.
             reach = 4000;
         }
+        // In the wild years the old sit by the fire scraping hides, and children tag along with the shore gatherers.
+        bool camping = false;
+        if (Wild && !Night && p.Home < 0 && Tick >= GatherUntil)
+        {
+            if (p.Age >= 60 && Cosmetic.F() < 0.6f)
+            {
+                float a = p.Id * 2.399963f;
+                (cx, cz, radius) = (CampX + MathF.Cos(a) * 2.6f, CampZ + MathF.Sin(a) * 2.6f, 0.2f);
+                camping = true;
+            }
+            else if (p.Age is >= 4 and < 14 && Cosmetic.F() < 0.5f)
+                foreach (Person o in People)
+                    if (o.Act == Act.Forage && o.A == 2)
+                    {
+                        (cx, cz, radius) = (o.TX + Cosmetic.R(-2.5f, 2.5f), o.TZ + Cosmetic.R(-2.5f, 2.5f), 0.2f);
+                        camping = true;
+                        reach = 4000;
+                        break;
+                    }
+        }
         // Before piped water (until the Industrial era) a woman with time on her hands often washes clothes at the water's edge
         // below her home: she walks to the bank and kneels there (drawn with the gathering pose).
         bool washing = false;
@@ -1063,17 +1083,18 @@ public sealed class Simulation
         if (summerBank) reach = 4000;
         float x = cx + Cosmetic.R(-radius, radius), z = cz + Cosmetic.R(-radius, radius);
         // At the bank she kneels on the spot itself, not a step towards the water.
-        if ((washing || summerBank) && !Map.Walkable(x, z)) (x, z) = (cx, cz);
+        if ((washing || summerBank || camping) && !Map.Walkable(x, z)) (x, z) = (cx, cz);
         p.Act = Act.Wander;
         p.Timer = Cosmetic.R(3, 11);
         // A washer stays at the bank a good while once she gets there (the timer only runs on arrival).
-        if (washing) p.Timer *= 4f;
+        if (washing || camping) p.Timer *= 4f;
         // An old villager already on the doorstep stays put rather than shuffling about.
         bool settled = doorstep && cx == DoorPoint(Buildings[p.Home]).X && Dist2(p.X, p.Z, cx, cz) < 1.2f * 1.2f;
         if (Map.Walkable(x, z) && !settled)
         {
             GoTo(p, x, z, reach);
-            if (washing) p.Phase = WashPhase;
+            // Both kneel once there (drawn with the gathering pose): at the wash place, or at the hides and the shore.
+            if (washing || camping) p.Phase = WashPhase;
         }
     }
 

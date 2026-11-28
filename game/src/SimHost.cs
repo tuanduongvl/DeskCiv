@@ -324,6 +324,8 @@ public sealed class SimHost
             case Act.Road: return 5;
             case Act.Eat: return 7;
             case Act.Shift: return 8;
+            // In the wild years the kneelers are children at the shore and elders working hides into clothing.
+            case Act.Wander when p.Phase == Simulation.WashPhase && _sim.Wild: return p.Age < 14 ? (byte)4 : (byte)20;
             case Act.Wander when p.Phase == Simulation.WashPhase: return 9;
             case Act.Wander when p.Age < 14: return 10;
             case Act.Work when p.Job >= 0:
