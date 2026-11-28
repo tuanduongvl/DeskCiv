@@ -2,6 +2,9 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-28 22:08 — Camp dressing round the hearth (Fable #17 item 9)
+- Files: game/src/MeshKit.cs (Hearth adds a roasting spit on forked sticks with a haunch over the fire, a hide laced into a pole frame, a heap of bones and a bed of skins).
+- Verification: build OK; shot at seed 1000, year 2, 11:00, --view=110,176,13 --azimuth=180 shows the spit with meat, the hide frame and the bones (the skin bed is out of frame). Also checked: seed 5555 run without nights (as the game fast-forwards) places its quay through the older passes, at tile 160,73; the new quayside pass is only needed under the test's day/night pattern and was not seen on screen.
 ## 2026-11-28 21:45 — Nobody stands in the camp fire; sturdier fixes the tests exposed (night shifts, quayside quay)
 - Seen on screen: a villager standing in the middle of the camp fire (year 2, --view=110,176,16 --azimuth=180). Boar seen in game at year 2 (--view=110,176,16), looking slender, so it was made stockier.
 - Files: game/src/Sim/Simulation.cs:

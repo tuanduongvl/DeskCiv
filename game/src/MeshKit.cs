@@ -1654,6 +1654,29 @@ public sealed class MeshKit
             m.Cylinder(outer, outer.Lerp(inner, 0.55f), 0.08f, 0.08f, 7, bark, new Color(0.7f, 0.55f, 0.36f));
             m.Cylinder(outer.Lerp(inner, 0.55f), inner, 0.08f, 0.06f, 7, charred);
         }
+        // A roasting spit on two forked sticks across the fire, with a haunch turning on it.
+        Color stick = new(0.38f, 0.27f, 0.17f);
+        foreach (int s in new[] { -1, 1 })
+        {
+            m.Cylinder(new Vector3(s * 1.35f, 0, -0.15f), new Vector3(s * 1.25f, 1.25f, 0), 0.035f, 0.03f, 5, stick);
+            m.Cylinder(new Vector3(s * 1.35f, 0, 0.15f), new Vector3(s * 1.25f, 1.25f, 0), 0.035f, 0.03f, 5, stick);
+        }
+        m.Cylinder(new Vector3(-1.4f, 1.22f, 0), new Vector3(1.4f, 1.22f, 0), 0.025f, 0.025f, 5, stick.Darkened(0.2f));
+        m.Cylinder(new Vector3(-0.3f, 1.2f, 0), new Vector3(0.3f, 1.2f, 0), 0.16f, 0.1f, 8, new Color(0.45f, 0.22f, 0.14f), new Color(0.3f, 0.16f, 0.1f));
+        // A hide laced into a pole frame to stretch and dry, a heap of bones, and a bed of skins to sit on.
+        var frame = new Vector3(-2.9f, 0, -1.2f);
+        m.Cylinder(frame + new Vector3(-0.7f, 0, 0), frame + new Vector3(-0.7f, 1.7f, 0), 0.04f, 0.035f, 5, stick);
+        m.Cylinder(frame + new Vector3(0.7f, 0, 0), frame + new Vector3(0.7f, 1.7f, 0), 0.04f, 0.035f, 5, stick);
+        m.Cylinder(frame + new Vector3(-0.8f, 1.6f, 0), frame + new Vector3(0.8f, 1.6f, 0), 0.035f, 0.035f, 5, stick);
+        m.Cylinder(frame + new Vector3(-0.8f, 0.25f, 0), frame + new Vector3(0.8f, 0.25f, 0), 0.035f, 0.035f, 5, stick);
+        m.Box(frame + new Vector3(0, 0.92f, 0), new Vector3(1.2f, 1.15f, 0.03f), new Color(0.62f, 0.48f, 0.34f));
+        for (int i = 0; i < 7; i++)
+        {
+            float a = i * 2.1f;
+            var at = new Vector3(2.4f + MathF.Cos(a) * 0.25f, 0.05f + (i % 3) * 0.04f, -1.6f + MathF.Sin(a) * 0.2f);
+            m.Cylinder(at, at + new Vector3(MathF.Cos(a * 1.7f) * 0.4f, 0.02f, MathF.Sin(a * 1.7f) * 0.4f), 0.025f, 0.02f, 5, new Color(0.88f, 0.84f, 0.74f));
+        }
+        m.Box(new Vector3(-1.9f, 0.04f, 2.1f), new Vector3(1.4f, 0.06f, 0.9f), new Color(0.5f, 0.38f, 0.26f), -0.3f).Box(new Vector3(-1.75f, 0.09f, 2.15f), new Vector3(1.0f, 0.04f, 0.7f), new Color(0.66f, 0.56f, 0.44f), -0.1f);
         // Hides pegged out to dry and a heap of firewood beside the hearth.
         m.Box(new Vector3(2.6f, 0.03f, 1.2f), new Vector3(1.6f, 0.04f, 1.1f), new Color(0.55f, 0.42f, 0.3f), 0.4f);
         for (int i = 0; i < 4; i++) m.Beam(new Vector3(-2.4f, 0.12f + i * 0.1f, 1.4f - i * 0.15f), new Vector3(-1.4f, 0.12f + i * 0.1f, 2f - i * 0.1f), 0.07f, new Color(0.42f, 0.3f, 0.2f));
