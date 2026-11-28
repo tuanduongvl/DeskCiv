@@ -2,6 +2,10 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 04:01 — Wattle folds for the herds; seasonal pasture set up at start (Fable #18 item 4)
+- Files: game/src/MeshKit.cs (new Fold: a 10 m ring of 17 stakes with three woven bands between them and a gate gap), game/src/Wildlife.cs (_foldSpots: one fold per sheep or cattle group; UpdateFolds every 2 s in eras 1–3, hiding folds whose centre tile is no longer free; gate faces the village).
+- Bug fixed: MoveHerdsForSeason ran only when the season changed, so a world started in the default season never set up folds and summer pastures until the next season change. UpdateFolds now calls it once if _folds is null.
+- Verification: build OK; year 65.02 spring, --view=170,170,110 at 1280x720: several wattle folds round the village, cattle and sheep grazing near them. One fold half overlaps a field edge (its centre tile is free).
 ## 2026-11-29 03:33 — Rounder dugouts, more of them, and Neolithic building sites (Fable #18 items 5 and 8)
 - Files: game/src/MeshKit.cs (Dugout: round 12-sided log hull tapering at bow and stern with a dark hollowed floor; paddler with body, head, two arms and a paddle with a blade dipped at the side; new EarlySite: short corner stakes, five round logs, four thatch bundles and a heap of daub), game/src/WorldView.cs (_earlySites used for building sites in eras 0–1, the scaffold-and-sawn-timber Site from era 2), game/src/Wildlife.cs (era-1 dugouts: 1 + fisher huts, from 2 to 4, instead of a fixed 2).
 - Verification: build OK; --preview-mesh=Dugout and EarlySite read correctly. Not yet seen in a game shot.

@@ -321,6 +321,28 @@ void fragment() { ALBEDO = COLOR.rgb * texture(albedo, UV).rgb; }";
     private (float X, float Z)[][] _folds, _pastures;
 
     /// <summary>In summer and early autumn the farm herds graze far pastures; in winter and spring they are kept near the village.</summary>
+    // The wattle folds of the sheep and cattle groups (eras 1–3), hidden where the village has built over them.
+    private MultiMesh _foldMesh;
+    private (float X, float Z)[] _foldSpots = Array.Empty<(float, float)>();
+    private float _foldTimer;
+
+    private void UpdateFolds(byte[] tiles)
+    {
+        // A world that starts in the default season never sees the season change: set the herds up now.
+        if (_folds == null) MoveHerdsForSeason();
+        if (_foldMesh == null || tiles == null || tiles.Length == 0) return;
+        int shown = 0;
+        if (_era is >= 1 and <= 3)
+            foreach ((float x, float z) in _foldSpots)
+            {
+                int tx = Math.Clamp((int)((x + WorldMap.SizeX / 2) / Rules.TileSize), 0, Rules.TileNx - 1), tz = Math.Clamp((int)((z + WorldMap.SizeZ / 2) / Rules.TileSize), 0, Rules.TileNz - 1);
+                if (tiles[tx + tz * Rules.TileNx] != TileKind.Free) continue;
+                float yaw = MathF.Atan2(_centerX - x, _centerZ - z) - MathF.PI / 2;
+                _foldMesh.SetInstanceTransform(shown++, new Transform3D(new Basis(Vector3.Up, yaw), new Vector3(x, _map.Height(x, z) - 0.05f, z)));
+            }
+        _foldMesh.VisibleInstanceCount = shown;
+    }
+
     private void MoveHerdsForSeason()
     {
         if (_herds == null || _herds.Length < 3) return;
@@ -348,6 +370,13 @@ void fragment() { ALBEDO = COLOR.rgb * texture(albedo, UV).rgb; }";
                     _pastures[h][i] = lastPasture;
                 }
             }
+            // One fold per sheep or cattle group.
+            var spots = new System.Collections.Generic.List<(float, float)>();
+            for (int h = 0; h < 2; h++)
+                foreach (var f in _folds[h]) if (!spots.Contains(f)) spots.Add(f);
+            _foldSpots = spots.ToArray();
+            _foldMesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = MeshKit.Fold(), InstanceCount = Math.Max(1, _foldSpots.Length), VisibleInstanceCount = 0 };
+            AddChild(new MultiMeshInstance3D { Multimesh = _foldMesh, MaterialOverride = new StandardMaterial3D { VertexColorUseAsAlbedo = true } });
         }
         bool summer = _season is 1 or 2;
         for (int h = 0; h < 3; h++)
@@ -462,6 +491,7 @@ void fragment() { ALBEDO = COLOR.rgb * texture(albedo, UV).rgb; }";
         delta = Math.Min(delta, 0.25f);
         _clock += delta;
         foreach (Flock herd in _herds) StepHerd(herd, delta, tiles);
+        if ((_foldTimer -= delta) <= 0) { _foldTimer = 2f; UpdateFolds(tiles); }
         StepGulls(delta);
         StepBoats(delta);
         StepBarges(delta);

@@ -1610,6 +1610,28 @@ public sealed class MeshKit
     }
 
     /// <summary>A stook: sheaves of cut grain stood together to dry, about 1.4 m tall.</summary>
+    /// <summary>A round wattle fold about 10 m across: stakes with woven hazel bands between them and a gap for a gate.</summary>
+    public static ArrayMesh Fold()
+    {
+        var m = new MeshKit();
+        Color stake = new(0.45f, 0.33f, 0.21f), weave = new(0.58f, 0.46f, 0.3f);
+        const int posts = 18;
+        for (int i = 0; i < posts; i++)
+        {
+            if (i == 0) continue; // the gate gap
+            float a0 = i * MathF.Tau / posts, a1 = (i + 1) * MathF.Tau / posts;
+            Vector3 p0 = new(MathF.Cos(a0) * 5f, 0, MathF.Sin(a0) * 5f), p1 = new(MathF.Cos(a1) * 5f, 0, MathF.Sin(a1) * 5f);
+            m.Cylinder(p0, p0 + Vector3.Up * 1.15f, 0.05f, 0.04f, 5, stake);
+            if (i == posts - 1) continue;
+            for (int k = 0; k < 3; k++)
+            {
+                float y = 0.3f + k * 0.3f;
+                m.Cylinder(p0 + Vector3.Up * y, p1 + Vector3.Up * y, 0.06f, 0.06f, 5, weave.Darkened(k % 2 * 0.1f));
+            }
+        }
+        return m.Build();
+    }
+
     /// <summary>A New Stone Age water hole: a stone-lined pit with dark water, a dipping pole on a forked stick, two clay jars.</summary>
     public static ArrayMesh WaterHole()
     {
