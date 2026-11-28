@@ -2231,11 +2231,12 @@ void fragment() {
             node.AddChild(new Sprite3D
             {
                 Texture = texture, PixelSize = 1.15f / w, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Shaded = false,
-                NoDepthTest = true, RenderPriority = 10, Position = new Vector3(0, 0.15f, 0), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                // Depth-tested, so a roof or a tree in front hides the cloud like anything else.
+                NoDepthTest = false, RenderPriority = 10, Position = new Vector3(0, 0.15f, 0), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             });
             var label = new Label3D
             {
-                Font = font, FontSize = 56, PixelSize = 0.0085f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = true,
+                Font = font, FontSize = 56, PixelSize = 0.0085f, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, NoDepthTest = false,
                 RenderPriority = 11, OutlineSize = 0, Position = new Vector3(0, 0.33f, 0), Modulate = Colors.White, Shaded = false,
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
             };

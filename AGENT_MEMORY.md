@@ -2,6 +2,9 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 00:28 — Thought clouds are hidden behind trees and roofs
+- Files: game/src/WorldView.cs (thought cloud sprite and emoji label are depth-tested; both are transparent and do not write depth, so the emoji still draws over its own cloud).
+- Verification: year-3 default view (seed 1000, 1280x720): the two clouds behind a pine that showed through it are now hidden; the open-ground cloud still shows its emoji.
 ## 2026-11-29 00:00 — Grass tufts of thin blades instead of big paper leaves (all eras)
 - Default-camera shots at seed 1000 years 3 and 30 showed the meadow dominated by the scatter kit's big folded leaf tufts.
 - Files: game/src/MeshKit.cs (GrassTuft: eleven thin tapering blades leaning out from one root in four greens, one triangle each; no longer loads scatter_grass).
