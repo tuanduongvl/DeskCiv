@@ -134,6 +134,8 @@ void fragment() { ALBEDO = COLOR.rgb * texture(albedo, UV).rgb; }";
             Herd(Real("animal_cow") ?? MeshKit.Cow(), 12, 2, 0.75f, 16f, 1.15f),
             Herd(Real("animal_chicken") ?? MeshKit.Chicken(), 22, 4, 1.05f, 6f, 1f),
             Herd(Real("animal_deer") ?? MeshKit.Deer(), 9, 2, 1.7f, 26f, 1.1f, 130f),
+            // Wild boar root about the forest edge in the Stone Ages.
+            Herd(MeshKit.Boar(), 6, 2, 1.2f, 18f, 1.1f, 110f),
         };
         _gulls = AddFlock(MeshKit.Gull(), 18, 1);
         // A skein of geese in a V, crossing high over the estuary in spring (inland) and autumn (out to sea).
@@ -239,6 +241,7 @@ void fragment() { ALBEDO = COLOR.rgb * texture(albedo, UV).rgb; }";
         bool farming = _era >= 1;
         int[] wanted = { 4 + 3 * _fields, 1 + _fields, 4 + _huts / 2 };
         for (int i = 0; i < 3; i++) _herds[i].Mesh.VisibleInstanceCount = farming ? Math.Clamp(wanted[i], 0, _herds[i].Agents.Length) : 0;
+        if (_herds.Length > 4) _herds[4].Mesh.VisibleInstanceCount = _era <= 1 ? _herds[4].Agents.Length : 0;
         _boats.Mesh.VisibleInstanceCount = _frozen ? 0 : _era >= 2 ? Math.Clamp(_fishers, 1, _boats.Agents.Length) : _era == 1 ? Math.Min(2, _boats.Agents.Length) : 0;
         if (_skaters != null) _skaters.Mesh.VisibleInstanceCount = _frozen ? _skaters.Agents.Length : 0;
         if (_barges != null) _barges.Mesh.VisibleInstanceCount = _frozen || _era < 5 ? 0 : Math.Min(_barges.Agents.Length, 1 + _huts / 40);
@@ -514,7 +517,7 @@ void fragment() { ALBEDO = COLOR.rgb * texture(albedo, UV).rgb; }";
                 {
                     // At night the farm animals bunch up close round their resting place and stand longer between steps.
                     // Kept close at night, and through the winter.
-                    bool folded = (_night || _season == 3) && _herds.Length > 3 && flock != _herds[3];
+                    bool folded = (_night || _season == 3) && Array.IndexOf(_herds, flock) is >= 0 and < 3;
                     (float x, float z) = LandNear(a.HomeX, a.HomeZ, folded ? flock.Roam * 0.25f : flock.Roam);
                     if (Open(tiles, x, z)) (a.TX, a.TZ) = (x, z);
                     a.Wait = R(3, 13) * (folded ? 3f : 1f);

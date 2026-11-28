@@ -2307,6 +2307,8 @@ void fragment() {
                 {
                     WriteHero(_heroBuffers[variant], _heroCounts[variant]++, size, sin, cos, x, y, z, tint, start, length, phase);
                     int tool = kind is 1 or 2 && _shown?.Wild != true ? CharacterKit.ToolFor(clip) : -1;
+                    // Old Stone Age: stone axe, maul, line, basket and pestle only; no hoes, metal picks or sickles yet.
+                    if (_clothEra == 0 && tool is 1 or 2 or 5) tool = -1;
                     if (tool >= 0) WriteHero(_toolBuffers[tool], _toolCounts[tool]++, size, sin, cos, x, y, z, Colors.White, start, length, phase);
                 }
                 // In the wild years hunters go out with fire-hardened wooden spears.

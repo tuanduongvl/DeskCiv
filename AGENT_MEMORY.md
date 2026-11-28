@@ -2,6 +2,9 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-28 20:44 — Wild boar; Old Stone Age tool and road fixes (Fable #17 items 10 and anachronisms)
+- Files: game/src/MeshKit.cs (Boar: bristly grey-brown body, dark mane, long head with pale snout and small tusks, ears, tail, short legs below 45% height for the walk shader), game/src/Wildlife.cs (a fifth herd: 6 boar in 2 groups about 110 m out, speed 1.2, roam 18 m, shown in eras 0–1 only; night/winter folding now applies to the three farm herds only, so deer and boar are not folded), game/src/WorldView.cs (era 0 hides the hoe, pick and sickle tools), game/src/SimHost.cs (era 0 track makers clear ground with the Gather clip instead of hoeing).
+- Verification: build OK; --preview-mesh=Boar reads as a boar (body a little slender). Not seen in game yet; the tool and road clip changes are not checked on screen.
 ## 2026-11-28 20:22 — Update clip 30 published
 - Published publicly: https://youtu.be/0RbxxVPznTE. Scenes: the full Stone Age hunt (--start-year=2.38 --view=274,188,22), night fire with embers, berry bushes, food cache, fisher camp with shell midden, Bronze Age ox carts.
 - Frames checked before upload: the hunt reads clearly; the berry bush scene is dominated by the cave rock and no ox cart passes in the last scene. The description says so.

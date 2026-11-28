@@ -878,6 +878,28 @@ public sealed class MeshKit
         return this;
     }
 
+    /// <summary>A wild boar facing local +Z: a deep bristly grey-brown body with a mane along the back, a long head
+    /// with a pale snout and small tusks, short dark legs (the lowest 45% of the height, for the walk shader).</summary>
+    public static ArrayMesh Boar()
+    {
+        var m = new MeshKit();
+        Color hide = new(0.3f, 0.25f, 0.2f), mane = new(0.2f, 0.16f, 0.13f), snout = new(0.55f, 0.45f, 0.4f), leg = new(0.16f, 0.13f, 0.11f), tusk = new(0.92f, 0.88f, 0.78f);
+        m.Cylinder(new Vector3(0, 0.62f, -0.55f), new Vector3(0, 0.66f, 0.35f), 0.2f, 0.27f, 9, hide, hide.Darkened(0.1f));
+        m.Cylinder(new Vector3(0, 0.66f, 0.35f), new Vector3(0, 0.58f, 0.75f), 0.26f, 0.14f, 9, hide);
+        m.Cylinder(new Vector3(0, 0.58f, 0.75f), new Vector3(0, 0.5f, 0.92f), 0.12f, 0.08f, 8, snout, snout.Darkened(0.3f));
+        m.Box(new Vector3(0, 0.92f, 0.05f), new Vector3(0.08f, 0.1f, 0.85f), mane);
+        foreach (int s in new[] { -1, 1 })
+        {
+            m.Cylinder(new Vector3(s * 0.07f, 0.48f, 0.86f), new Vector3(s * 0.11f, 0.56f, 0.88f), 0.018f, 0.006f, 4, tusk);
+            m.Box(new Vector3(s * 0.12f, 0.78f, 0.55f), new Vector3(0.05f, 0.1f, 0.06f), mane);
+        }
+        m.Cylinder(new Vector3(0, 0.66f, -0.56f), new Vector3(0, 0.45f, -0.66f), 0.02f, 0.015f, 4, mane);
+        foreach (float x in new[] { -0.11f, 0.11f })
+        foreach (float z in new[] { -0.4f, 0.35f })
+            m.Cylinder(new Vector3(x, 0.42f, z), new Vector3(x, 0f, z), 0.05f, 0.035f, 6, leg);
+        return m.Build();
+    }
+
     /// <summary>A fire-hardened wooden hunting spear held upright at the right hand, leaning a little forward.</summary>
     public static ArrayMesh Spear()
     {
