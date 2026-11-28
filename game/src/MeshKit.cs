@@ -194,8 +194,9 @@ public sealed class MeshKit
         for (int c = 0; c < columns - r; c++)
         {
             Vector3 p = at + new Vector3((c + r * 0.5f) * 0.46f, 0.23f + r * 0.38f, 0);
-            Box(p, new Vector3(0.42f, 0.42f, 2.2f), new Color(0.46f, 0.31f, 0.18f));
-            Box(p + Vector3.Back * 1.11f, new Vector3(0.3f, 0.3f, 0.03f), new Color(0.82f, 0.66f, 0.42f));
+            // Round logs with bark and pale cut ends.
+            float rad = 0.2f + (c * 7 + r * 3) % 4 * 0.012f;
+            Cylinder(p + Vector3.Forward * 1.1f, p + Vector3.Back * 1.1f, rad, rad, 9, new Color(0.42f, 0.3f, 0.19f).Lightened((c + r) % 3 * 0.04f), new Color(0.8f, 0.64f, 0.42f));
         }
         return this;
     }
@@ -404,13 +405,26 @@ public sealed class MeshKit
         switch (type)
         {
             case BType.Hut:
-                m.Prism(Vector3.Zero, 2.5f, 0.16f, 3.5f, 8, hide);
+                // Ten sewn hides of slightly different shades make the cover, with dark seams and a smoke-blackened top.
+                for (int i = 0; i < 10; i++)
+                {
+                    float a0 = i * MathF.Tau / 10, a1 = (i + 1) * MathF.Tau / 10;
+                    Vector3 b0 = new(MathF.Cos(a0) * 2.5f, 0, MathF.Sin(a0) * 2.5f), b1 = new(MathF.Cos(a1) * 2.5f, 0, MathF.Sin(a1) * 2.5f);
+                    Vector3 m0 = b0 * 0.25f + Vector3.Up * 2.65f, m1 = b1 * 0.25f + Vector3.Up * 2.65f;
+                    Vector3 t0 = b0 * 0.064f + Vector3.Up * 3.5f, t1 = b1 * 0.064f + Vector3.Up * 3.5f;
+                    Color panel = (i % 3) switch { 0 => hide, 1 => hide.Lightened(0.07f), _ => hideDark.Lerp(hide, 0.5f) };
+                    m.Quad(new Vector3(0, 1.2f, 0), b0, b1, m1, m0, panel);
+                    m.Quad(new Vector3(0, 1.2f, 0), m0, m1, t1, t0, new Color(0.24f, 0.18f, 0.13f));
+                    m.Cylinder(b0 * 1.004f, m0 * 1.004f + Vector3.Up * 0.01f, 0.025f, 0.02f, 4, hideDark.Darkened(0.2f));
+                }
                 for (int i = 0; i < 8; i += 2)
                 {
                     float a = i * MathF.Tau / 8;
                     m.Beam(new Vector3(MathF.Cos(a) * 2.55f, 0.02f, MathF.Sin(a) * 2.55f), new Vector3(-MathF.Cos(a) * 0.16f, 4.05f, -MathF.Sin(a) * 0.16f), 0.05f, pole);
                 }
                 m.Prism(new Vector3(0, 0.02f, 2.02f), 0.58f, 0.04f, 1.45f, 4, new Color(0.13f, 0.1f, 0.08f));
+                // The door flap, tied back.
+                m.Box(new Vector3(0.75f, 0.7f, 2.05f), new Vector3(0.5f, 1.3f, 0.05f), hideDark, -0.5f);
                 if (!m.TryKit("prop_campfire", new Vector3(0, 0, 3.5f)))
                     for (int i = 0; i < 7; i++)
                     {
@@ -1376,11 +1390,20 @@ public sealed class MeshKit
             case 0: // logs
                 for (int row = 0; row < 3; row++)
                     for (int i = 0; i < 3 - row; i++)
-                        m.Box(new Vector3(0, 0.17f + row * 0.3f, -0.32f + i * 0.32f + row * 0.16f), new Vector3(1.5f, 0.29f, 0.29f), i % 2 == 0 ? new Color(0.55f, 0.4f, 0.25f) : new Color(0.48f, 0.34f, 0.21f));
+                    {
+                        var c = new Vector3(0, 0.15f + row * 0.27f, -0.32f + i * 0.32f + row * 0.16f);
+                        m.Cylinder(c + Vector3.Left * 0.75f, c + Vector3.Right * 0.75f, 0.15f, 0.14f, 8, i % 2 == 0 ? new Color(0.48f, 0.34f, 0.21f) : new Color(0.42f, 0.3f, 0.19f), new Color(0.8f, 0.64f, 0.42f));
+                    }
                 break;
             case 1: // stone blocks
-                m.Box(new Vector3(-0.25f, 0.25f, 0), new Vector3(0.7f, 0.5f, 0.6f), Rock.Darkened(0.18f), 0.2f).Box(new Vector3(0.35f, 0.2f, 0.1f), new Vector3(0.55f, 0.4f, 0.5f), Rock.Darkened(0.25f), -0.3f);
-                m.Box(new Vector3(0.05f, 0.62f, 0.05f), new Vector3(0.55f, 0.32f, 0.45f), Rock.Darkened(0.1f), 0.6f);
+                // A heap of rough field stones, rounded and in several greys.
+                (Vector3 At, float R)[] stones = { (new Vector3(-0.3f, 0, 0), 0.34f), (new Vector3(0.32f, 0, 0.08f), 0.3f), (new Vector3(0.02f, 0, -0.34f), 0.28f), (new Vector3(0.0f, 0.36f, -0.02f), 0.26f), (new Vector3(0.36f, 0, -0.34f), 0.2f) };
+                for (int i = 0; i < stones.Length; i++)
+                {
+                    var (at, r) = stones[i];
+                    Color c = Rock.Darkened(0.06f + i % 3 * 0.07f).Lerp(new Color(0.6f, 0.55f, 0.45f), i % 2 * 0.2f);
+                    m.Prism(at, r * 0.85f, r, r * 0.6f, 7, c).Prism(at + Vector3.Up * r * 0.6f, r, r * 0.45f, r * 0.55f, 7, c.Lightened(0.06f));
+                }
                 break;
             case 2: // grain and flour sacks
                 Color sack = new(0.76f, 0.68f, 0.5f);

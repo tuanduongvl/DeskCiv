@@ -2,6 +2,10 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-28 23:05 — Hide-tent camp (years 6–42) polish: tents, log piles, stone heaps
+- Audit at seed 1000, year 20 (wide, --look=Hut, Woodcutter, Quarry): tents were plain smooth cones, log piles square boxes, and the stone stock grey boxes.
+- Files: game/src/MeshKit.cs (CampBuilding Hut: ten sewn hide panels in three shades with dark seams, a smoke-blackened top band, and a tied-back door flap; LogPile: round logs with bark and pale cut ends (also used in later eras); GoodsPile: logs as round logs, stone as a heap of five rounded field stones in several greys (all eras)).
+- Verification: build OK; year-20 shots (--look=Hut --distance=14, --look=Storehouse --distance=16) show panelled tents, round logs and the stone heap.
 ## 2026-11-28 22:35 — The wild band squats round its fire at night (Fable #17 item 2, partly)
 - Files: game/src/SimHost.cs (ClipOf: in the wild years at night, anyone standing about (Wander) within 7 m of the camp fire is drawn with the Gather crouch instead of standing).
 - Why not a real sit or sleep pose: there is no Sit/Lie clip; adding one means re-baking the character animations. Sleepers in the cave stay hidden (Indoors).
