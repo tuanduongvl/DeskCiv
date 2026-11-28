@@ -2,6 +2,9 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 02:28 — Update clip 32 published
+- Published publicly: https://youtu.be/WLrIx_l9Q64 (0:49). Scenes: grass blades (year 30), furrowed field summer and autumn (year 65), burial cairns (year 60), the village at harvest.
+- Frames checked: the cairn scene camera had moved off the burial ground; the young summer grain is small; the last scene shows harvested fields. The description says so.
 ## 2026-11-29 01:52 — Crops look like grain, not little green arrows
 - Audit at seed 1000, year 65 (--look=Field/Mill/Storehouse/Hut): houses, store and mill read well; the summer crop was rows of small green arrow shapes.
 - Files: game/src/MeshKit.cs (Crops: each of the 459 stalks is three narrow leaf blades splaying from the root plus a slim ear on the stem; colouring by growth is unchanged).
