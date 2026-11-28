@@ -440,14 +440,27 @@ public sealed class MeshKit
                         m.Beam(new Vector3(x, 0, z), new Vector3(x, 2.4f, z * 0.2f), 0.07f, pole);
                 m.Beam(new Vector3(-2.6f, 2.35f, 0), new Vector3(2.6f, 2.35f, 0), 0.07f, pole);
                 for (int i = 0; i < 4; i++) m.Box(new Vector3(-1.6f + i * 1.05f, 1.55f, 0), new Vector3(0.82f, 1.55f, 0.06f), i % 2 == 0 ? hide : hideDark);
-                m.Box(new Vector3(-1.5f, 0.18f, 2.2f), new Vector3(1.8f, 0.36f, 1.3f), hideDark).Box(new Vector3(-1.5f, 0.46f, 2.2f), new Vector3(1.4f, 0.2f, 1f), hide);
+                // A heap of stores under a hide, weighed down with stones.
+                m.Prism(new Vector3(-1.5f, 0, 2.2f), 0.95f, 0.6f, 0.4f, 9, hideDark).Prism(new Vector3(-1.5f, 0.4f, 2.2f), 0.6f, 0.15f, 0.28f, 9, hide);
+                foreach (float a in new[] { 0.5f, 2.6f, 4.5f }) m.Prism(new Vector3(-1.5f + MathF.Cos(a) * 0.85f, 0, 2.2f + MathF.Sin(a) * 0.85f), 0.14f, 0.08f, 0.18f, 6, stone);
                 // No pottery yet: food is kept in woven baskets and a tied hide bag.
                 m.Basket(new Vector3(1.6f, 0, 2.1f), 0.5f, 0.55f, new Color(0.62f, 0.16f, 0.28f));
                 m.Prism(new Vector3(0.7f, 0, 2.5f), 0.32f, 0.38f, 0.42f, 8, hideDark).Prism(new Vector3(0.7f, 0.42f, 2.5f), 0.38f, 0.06f, 0.2f, 8, hide);
                 break;
             case BType.Gatherer:
                 m.Beam(new Vector3(-1.7f, 0, -1f), new Vector3(0, 2.1f, -0.2f), 0.06f, pole).Beam(new Vector3(1.7f, 0, -1f), new Vector3(0, 2.1f, -0.2f), 0.06f, pole);
-                m.Box(new Vector3(0, 1.05f, -0.75f), new Vector3(2.7f, 0.08f, 1.9f), hide);
+                // Two hides thrown over a ridge pole make a low pitched shelter, sagging a little between the frames.
+                m.Beam(new Vector3(-1.75f, 2.1f, -0.2f), new Vector3(1.75f, 2.1f, -0.2f), 0.04f, pole);
+                foreach (int s in new[] { -1, 1 })
+                    for (int k = 0; k < 2; k++)
+                    {
+                        float x0 = -1.6f + k * 1.6f, x1 = x0 + 1.6f;
+                        Vector3 ridge0 = new(x0, 2.12f, -0.2f), ridge1 = new(x1, 2.12f, -0.2f), eave0 = new(x0, 0.95f, -0.2f + s * 1.25f), eave1 = new(x1, 0.95f, -0.2f + s * 1.25f);
+                        Vector3 mid0 = (ridge0 + eave0) / 2 + Vector3.Down * 0.08f, mid1 = (ridge1 + eave1) / 2 + Vector3.Down * 0.08f;
+                        Color c = (k + (s > 0 ? 1 : 0)) % 2 == 0 ? hide : hideDark.Lerp(hide, 0.4f);
+                        m.Quad(new Vector3(0, 0.6f, -0.2f), ridge0, ridge1, mid1, mid0, c);
+                        m.Quad(new Vector3(0, 0.6f, -0.2f), mid0, mid1, eave1, eave0, c.Darkened(0.06f));
+                    }
                 m.Basket(new Vector3(-1.1f, 0, 1.2f), 0.48f, 0.5f, new Color(0.62f, 0.16f, 0.28f));
                 m.Basket(new Vector3(1.1f, 0, 1.2f), 0.42f, 0.45f, new Color(0.3f, 0.22f, 0.5f));
                 break;

@@ -2,6 +2,9 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-28 23:32 — Stone Age gatherer shelter and store heap
+- Files: game/src/MeshKit.cs (CampBuilding Gatherer: two hides over a ridge pole make a pitched shelter that sags slightly between frames, instead of a flat slab; Storehouse: the box heap is now a hide-covered mound weighed down with three stones).
+- Verification: build OK; year-20 shot (--look=Gatherer --distance=12) shows the pitched shelter beside the sewn tents.
 ## 2026-11-28 23:05 — Hide-tent camp (years 6–42) polish: tents, log piles, stone heaps
 - Audit at seed 1000, year 20 (wide, --look=Hut, Woodcutter, Quarry): tents were plain smooth cones, log piles square boxes, and the stone stock grey boxes.
 - Files: game/src/MeshKit.cs (CampBuilding Hut: ten sewn hide panels in three shades with dark seams, a smoke-blackened top band, and a tied-back door flap; LogPile: round logs with bark and pale cut ends (also used in later eras); GoodsPile: logs as round logs, stone as a heap of five rounded field stones in several greys (all eras)).
