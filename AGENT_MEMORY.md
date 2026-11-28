@@ -2,6 +2,11 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 02:33 — Fable review #18 (New Stone Age) and first fixes
+- Fable #18 ranked: 1 bakery borrows bakery_t1 (no bakery_t0); 2 roofed windlass well is anachronistic; 3 nobody uses the well; 4 herds have no folds or herders; 5 building sites look modern (tall scaffold, sawn timber); 6 stooks were box sticks; 7 no threshing; 8 dugout crude and fixed at two; 9 mill moving part is an Iron Age rotary quern; 10 no household dressing at huts. Anachronisms: straw hats and aprons in era 1, metal pick, rod for fishers, fallback meshes with steel axe/crates.
+- Done now: game/src/MeshKit.cs (new WaterHole: stone-lined pit with dark water, dipping pole on a forked stick with a jar, two clay jars; Stook: eight leaning tied sheaves with ears), game/src/WorldView.cs (era 1 draws the water hole at each store, the roofed well from era 2, fountains from era 4; straw hat/apron outfits swapped to the labourer through era 1; the pick is hidden in era 1).
+- Tried and reverted: stopping tier-0 buildings from borrowing later models turned the bakery into the bare procedural yellow box (worse); a akery_t0 model is needed instead.
+- Verification: build OK; year-65 --look=Storehouse shows the water hole with pole and jars; --preview-mesh=Stook reads as a stook. Remaining Fable #18 items 3–5, 7–10 open.
 ## 2026-11-29 02:28 — Update clip 32 published
 - Published publicly: https://youtu.be/WLrIx_l9Q64 (0:49). Scenes: grass blades (year 30), furrowed field summer and autumn (year 65), burial cairns (year 60), the village at harvest.
 - Frames checked: the cairn scene camera had moved off the burial ground; the young summer grain is small; the last scene shows harvested fields. The description says so.

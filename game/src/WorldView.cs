@@ -514,7 +514,7 @@ void fragment() {
     private StandardMaterial3D _vertexColors;
     private ShaderMaterial _fieldMaterial;
     private NoiseTexture2D _noiseTexture;
-    private MultiMesh _cairns;
+    private MultiMesh _cairns, _waterHoles;
     private int _graveEra = -1;
     private MultiMesh _crops, _people, _cargo, _graves, _sites, _glow, _stumps, _hedges;
     private readonly MultiMesh[] _piles = new MultiMesh[4];
@@ -720,6 +720,7 @@ void fragment() {
         // Image-made prop models carry their own textured material; the procedural fallbacks use vertex colours.
         Mesh well = MeshKit.Well(), fountain = MeshKit.Fountain(), tower = MeshKit.WaterTower();
         _wells = AddInstances(well, well.SurfaceGetMaterial(0) ?? vertexColors, false, 16, true);
+        _waterHoles = AddInstances(MeshKit.WaterHole(), vertexColors, false, 16, true);
         _fountains = AddInstances(fountain, fountain.SurfaceGetMaterial(0) ?? vertexColors, false, 16, true);
         _towers = AddInstances(tower, tower.SurfaceGetMaterial(0) ?? vertexColors, false, 2, true);
         Mesh boiler = MeshKit.BoilerHouse();
@@ -1468,8 +1469,9 @@ void fragment() {
     private void UpdateWaterSupply(WorldSnapshot s)
     {
         int wells = 0, fountains = 0, towers = 0;
-        foreach (BuildingView b in s.Buildings) if (b.Type == BType.Storehouse) { Ensure(_wells, wells + 1); Ensure(_fountains, fountains + 1); wells++; fountains++; }
+        foreach (BuildingView b in s.Buildings) if (b.Type == BType.Storehouse) { Ensure(_wells, wells + 1); Ensure(_fountains, fountains + 1); Ensure(_waterHoles, wells + 1); wells++; fountains++; }
         wells = fountains = 0;
+        int holes = 0;
         if (s.Era >= 1)
             foreach (BuildingView b in s.Buildings)
             {
@@ -1487,8 +1489,10 @@ void fragment() {
                 if (found is not Vector3 at) continue;
                 at.Y = _map.Height(at.X, at.Z);
                 var spot = new Transform3D(new Basis(Vector3.Up, b.Rotation), at);
+                // New Stone Age: a stone-lined water hole; a roofed well from the Bronze Age; a fountain from the Middle Ages.
                 if (s.Era >= 4) _fountains.SetInstanceTransform(fountains++, spot);
-                else _wells.SetInstanceTransform(wells++, spot);
+                else if (s.Era >= 2) _wells.SetInstanceTransform(wells++, spot);
+                else _waterHoles.SetInstanceTransform(holes++, spot);
             }
         // Landmark lots are chosen and kept by the simulation, so they never move and nobody walks through them.
         Vector3 LotCentre(Simulation.Landmark l)
@@ -1582,6 +1586,7 @@ void fragment() {
         _quays.VisibleInstanceCount = quays;
         if (churches > 0) _churchShown = _churches.GetInstanceTransform(0).Origin;
         _wells.VisibleInstanceCount = wells;
+        _waterHoles.VisibleInstanceCount = holes;
         _fountains.VisibleInstanceCount = fountains;
         _towers.VisibleInstanceCount = towers;
     }
@@ -2301,7 +2306,8 @@ void fragment() {
                 // Women, children and elders keep their own model whatever job they hold.
                 int drawn = kind switch { 2 => WomanVariant, 3 => i % 2 == 0 ? LaborerVariant : WomanVariant, 4 => ElderVariant, _ => variant };
                 // Straw hats and aprons do not exist yet in the Old Stone Age.
-                if (_clothEra == 0 && drawn is FarmerVariant or 6 or 7) drawn = LaborerVariant;
+                // Straw hats and aprons come with the Bronze Age.
+                if (_clothEra <= 1 && drawn is FarmerVariant or 6 or 7) drawn = LaborerVariant;
                 TexturedRole textured = _texturedRoles[drawn];
                 if (textured != null)
                 {
@@ -2318,6 +2324,8 @@ void fragment() {
                     int tool = kind is 1 or 2 && _shown?.Wild != true ? CharacterKit.ToolFor(clip) : -1;
                     // Old Stone Age: stone axe, maul, line, basket and pestle only; no hoes, metal picks or sickles yet.
                     if (_clothEra == 0 && tool is 1 or 2 or 5) tool = -1;
+                    // New Stone Age: antler hoes and flint sickles fit, but not the metal pick.
+                    if (_clothEra == 1 && tool == 2) tool = -1;
                     if (tool >= 0) WriteHero(_toolBuffers[tool], _toolCounts[tool]++, size, sin, cos, x, y, z, Colors.White, start, length, phase);
                 }
                 // In the wild years hunters go out with fire-hardened wooden spears.

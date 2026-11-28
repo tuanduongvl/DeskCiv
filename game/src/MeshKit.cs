@@ -1582,16 +1582,44 @@ public sealed class MeshKit
     }
 
     /// <summary>A stook: sheaves of cut grain stood together to dry, about 1.4 m tall.</summary>
-    public static ArrayMesh Stook()
+    /// <summary>A New Stone Age water hole: a stone-lined pit with dark water, a dipping pole on a forked stick, two clay jars.</summary>
+    public static ArrayMesh WaterHole()
     {
         var m = new MeshKit();
-        Color straw = new(0.86f, 0.72f, 0.4f), dark = new(0.72f, 0.58f, 0.3f);
-        for (int k = 0; k < 4; k++)
+        for (int i = 0; i < 12; i++)
         {
-            float a = k * MathF.PI / 2 + 0.4f;
-            m.Box(new Vector3(MathF.Cos(a) * 0.25f, 0.6f, MathF.Sin(a) * 0.25f), new Vector3(0.32f, 1.2f, 0.32f), k % 2 == 0 ? straw : dark, a);
+            float a = i * MathF.Tau / 12;
+            Color c = Rock.Darkened(i % 3 * 0.07f);
+            var at = new Vector3(MathF.Cos(a) * 0.95f, -0.03f, MathF.Sin(a) * 0.95f);
+            m.Prism(at, 0.2f, 0.12f, 0.2f, 6, c);
         }
-        m.Box(new Vector3(0, 1.3f, 0), new Vector3(0.5f, 0.25f, 0.5f), straw);
+        m.Prism(new Vector3(0, -0.02f, 0), 0.82f, 0.82f, 0.03f, 12, new Color(0.12f, 0.2f, 0.24f));
+        Color stick = new(0.42f, 0.3f, 0.19f), clay = new(0.66f, 0.4f, 0.25f);
+        m.Cylinder(new Vector3(1.5f, 0, 0.3f), new Vector3(1.45f, 1.3f, 0.3f), 0.05f, 0.04f, 5, stick);
+        m.Cylinder(new Vector3(2.6f, 0.3f, 0.3f), new Vector3(-0.2f, 1.6f, 0.3f), 0.035f, 0.03f, 5, stick);
+        m.Cylinder(new Vector3(-0.2f, 1.6f, 0.3f), new Vector3(-0.2f, 0.7f, 0.3f), 0.01f, 0.01f, 3, new Color(0.3f, 0.24f, 0.16f));
+        m.Cylinder(new Vector3(-0.2f, 0.55f, 0.3f), new Vector3(-0.2f, 0.75f, 0.3f), 0.1f, 0.12f, 8, clay);
+        foreach ((float x, float z) in new[] { (1.3f, -0.9f), (1.65f, -0.6f) })
+        {
+            m.Cylinder(new Vector3(x, 0, z), new Vector3(x, 0.3f, z), 0.12f, 0.2f, 9, clay, clay.Darkened(0.2f));
+            m.Cylinder(new Vector3(x, 0.3f, z), new Vector3(x, 0.45f, z), 0.2f, 0.09f, 9, clay.Lightened(0.04f), new Color(0.2f, 0.14f, 0.1f));
+        }
+        return m.Build();
+    }
+
+    public static ArrayMesh Stook()
+    {
+        // Eight sheaves leaned together, butts splayed on the stubble, ears up and touching at the top, each tied.
+        var m = new MeshKit();
+        Color straw = new(0.86f, 0.72f, 0.4f), dark = new(0.72f, 0.58f, 0.3f), ear = new(0.9f, 0.74f, 0.32f);
+        for (int k = 0; k < 8; k++)
+        {
+            float a = k * MathF.Tau / 8 + 0.2f;
+            Vector3 butt = new(MathF.Cos(a) * 0.45f, 0, MathF.Sin(a) * 0.45f), top = new(MathF.Cos(a) * 0.08f, 1.15f, MathF.Sin(a) * 0.08f);
+            m.Cylinder(butt, top, 0.13f, 0.07f, 6, k % 2 == 0 ? straw : dark);
+            m.Cylinder(top, top + new Vector3(MathF.Cos(a) * 0.12f, 0.3f, MathF.Sin(a) * 0.12f), 0.11f, 0.03f, 6, ear);
+            m.Cylinder(butt.Lerp(top, 0.55f), butt.Lerp(top, 0.62f), 0.095f, 0.09f, 6, new Color(0.55f, 0.42f, 0.22f));
+        }
         return m.Build();
     }
 
