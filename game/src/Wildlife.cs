@@ -335,8 +335,14 @@ void fragment() { ALBEDO = COLOR.rgb * texture(albedo, UV).rgb; }";
         if (_era is >= 1 and <= 3)
             foreach ((float x, float z) in _foldSpots)
             {
-                int tx = Math.Clamp((int)((x + WorldMap.SizeX / 2) / Rules.TileSize), 0, Rules.TileNx - 1), tz = Math.Clamp((int)((z + WorldMap.SizeZ / 2) / Rules.TileSize), 0, Rules.TileNz - 1);
-                if (tiles[tx + tz * Rules.TileNx] != TileKind.Free) continue;
+                // The whole 10 m ring must stand on open ground: the centre and four points on the fence.
+                bool clear = true;
+                foreach ((float dx, float dz) in new[] { (0f, 0f), (5f, 0f), (-5f, 0f), (0f, 5f), (0f, -5f) })
+                {
+                    int tx = Math.Clamp((int)((x + dx + WorldMap.SizeX / 2) / Rules.TileSize), 0, Rules.TileNx - 1), tz = Math.Clamp((int)((z + dz + WorldMap.SizeZ / 2) / Rules.TileSize), 0, Rules.TileNz - 1);
+                    clear &= tiles[tx + tz * Rules.TileNx] == TileKind.Free;
+                }
+                if (!clear) continue;
                 float yaw = MathF.Atan2(_centerX - x, _centerZ - z) - MathF.PI / 2;
                 _foldMesh.SetInstanceTransform(shown++, new Transform3D(new Basis(Vector3.Up, yaw), new Vector3(x, _map.Height(x, z) - 0.05f, z)));
             }

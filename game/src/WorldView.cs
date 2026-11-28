@@ -514,7 +514,7 @@ void fragment() {
     private StandardMaterial3D _vertexColors;
     private ShaderMaterial _fieldMaterial;
     private NoiseTexture2D _noiseTexture;
-    private MultiMesh _cairns, _waterHoles, _earlySites, _hutYards;
+    private MultiMesh _cairns, _waterHoles, _earlySites, _hutYards, _floors;
     private int _lastYards = -1;
     private int _graveEra = -1;
     private MultiMesh _crops, _people, _cargo, _graves, _sites, _glow, _stumps, _hedges;
@@ -615,6 +615,7 @@ void fragment() {
         _sites = AddInstances(MeshKit.Site(), vertexColors, false, 8, true);
         _earlySites = AddInstances(MeshKit.EarlySite(), vertexColors, false, 8, true);
         _hutYards = AddInstances(MeshKit.HutYard(), vertexColors, false, 32, true);
+        _floors = AddInstances(MeshKit.ThreshingFloor(), vertexColors, false, 8, true);
         _rubble = AddInstances(MeshKit.Rubble(), vertexColors, false, 4, true);
         _trenches = AddInstances(MeshKit.Trench(), vertexColors, false, 8, true);
         if (MeshKit.Factory() is ArrayMesh factory)
@@ -1782,7 +1783,7 @@ void fragment() {
         var variantCounts = new int[_buildings.Length];
         var olderCounts = new int[_buildings.Length];
         float renovated = (s.Year - _renovationStart) / RenovationYears;
-        int crops = 0, glows = 0, sites = 0, rubble = 0, stooks = 0, earlySites = 0, yards = 0;
+        int crops = 0, glows = 0, sites = 0, rubble = 0, stooks = 0, earlySites = 0, yards = 0, floors = 0;
         Ensure(_rubble, 4);
         if (s.Wild) _sawWild = true;
         else if (_sawWild) { _sawWild = false; _wildEndedAt = s.Year; }
@@ -1854,6 +1855,14 @@ void fragment() {
                         var at = new Vector3(b.X, 0, b.Z) + local.Rotated(Vector3.Up, yaw);
                         at.Y = _map.Height(at.X, at.Z);
                         _stooks.SetInstanceTransform(stooks++, new Transform3D(new Basis(Vector3.Up, k * 0.9f), at));
+                    }
+                    // As the field is cut, the grain is threshed and winnowed on a floor in its corner.
+                    if (b.Harvested > 0.2f && floors < 16)
+                    {
+                        var at = new Vector3(b.X, 0, b.Z) + new Vector3(5.5f, 0, 5.5f).Rotated(Vector3.Up, yaw);
+                        at.Y = _map.Height(at.X, at.Z);
+                        Ensure(_floors, floors + 1);
+                        _floors.SetInstanceTransform(floors++, new Transform3D(new Basis(Vector3.Up, yaw), at));
                     }
                 }
                 Basis cropBasis = GroundBasis(b.X, b.Z, yaw, growth);
@@ -1932,6 +1941,7 @@ void fragment() {
         _sites.VisibleInstanceCount = sites;
         _earlySites.VisibleInstanceCount = earlySites;
         _hutYards.VisibleInstanceCount = yards;
+        _floors.VisibleInstanceCount = floors;
         if (yards != _lastYards) { _lastYards = yards; GD.Print($"DeskCiv: {yards} house yards"); }
         _rubble.VisibleInstanceCount = rubble;
         for (int k = 0; k < _piles.Length; k++) _piles[k].VisibleInstanceCount = piles[k];

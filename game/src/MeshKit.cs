@@ -1642,6 +1642,21 @@ public sealed class MeshKit
         return m.Build();
     }
 
+    /// <summary>A beaten-earth threshing floor: a round trodden patch with spread straw, a heap of chaff and a heap of clean grain.</summary>
+    public static ArrayMesh ThreshingFloor()
+    {
+        var m = new MeshKit();
+        m.Prism(new Vector3(0, -0.02f, 0), 2.4f, 2.4f, 0.05f, 16, new Color(0.5f, 0.4f, 0.28f));
+        for (int i = 0; i < 30; i++)
+        {
+            float a = i * 2.399963f, r = 2.2f * MathF.Sqrt((i + 0.5f) / 30f);
+            m.Box(new Vector3(MathF.Cos(a) * r, 0.04f, MathF.Sin(a) * r), new Vector3(0.6f, 0.02f, 0.04f), new Color(0.82f, 0.7f, 0.4f), a * 1.7f);
+        }
+        m.Prism(new Vector3(1.2f, 0, -0.9f), 0.7f, 0.15f, 0.45f, 10, new Color(0.86f, 0.78f, 0.56f));
+        m.Prism(new Vector3(-1.0f, 0, 1.0f), 0.45f, 0.1f, 0.32f, 10, new Color(0.78f, 0.6f, 0.3f));
+        return m.Build();
+    }
+
     /// <summary>A round wattle fold about 10 m across: stakes with woven hazel bands between them and a gap for a gate.</summary>
     public static ArrayMesh Fold()
     {

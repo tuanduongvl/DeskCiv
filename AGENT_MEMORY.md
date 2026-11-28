@@ -2,6 +2,10 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 06:36 — Threshing floor and winnowing during harvest; folds keep off fields (Fable #18 item 7)
+- Files: game/src/MeshKit.cs (new ThreshingFloor: trodden round patch with spread straw, a chaff heap and a grain heap), game/src/WorldView.cs (_floors: drawn in the field's corner once a fifth of a ripe field is cut, until winter), game/src/SimHost.cs (field hands with even ids winnow with the Gather clip once a fifth is cut, the rest reap), game/src/Wildlife.cs (a fold is shown only when its centre and four points on its ring are free tiles; a fold ring had crossed a field).
+- Finding: harvest is slow (year 76: a field goes 126 -> 98 yield by the end of autumn), so a "fully cut" threshold almost never triggers; hence the 20% threshold. In year 65 a storm surge flood dropped a ripe field's growth from 1.0 to 0.62 mid-harvest, which hides its stooks.
+- Verification: build OK; display-only (sim unchanged). Year 76.72 --view=194,182,22 shows reapers in the ripe field; the threshing floor and the winnowers were not yet visible (only ~16% cut at that moment).
 ## 2026-11-29 06:05 — New Stone Age clothes are undyed wool and flax (Fable #18 anachronism)
 - Files: game/src/WorldView.cs (UpdateEraLook: era 1 cloth tint = greyish oatmeal and natural brown at dye 0.6, instead of the stock textures' colours).
 - Verification: build OK; one villager seen at year 65 (--view=200,165,16) in a muted olive-brown tunic. Only one person in frame; a crowd view is still to check.

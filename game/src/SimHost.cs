@@ -364,7 +364,8 @@ public sealed class SimHost
         return b.Type switch
         {
             BType.Woodcutter => Clip.Chop,
-            BType.Field => b.Yield > 0 ? Clip.Reap : _sim.Season == 0 && !b.Sown ? Clip.Sow : Clip.Hoe,
+            // Once a fifth of the field is cut, half the hands winnow the threshed grain with a basket while the rest reap.
+            BType.Field => b.Yield > 0 ? (p.Id % 2 == 0 && HarvestedShare(b) > 0.2f ? Clip.Gather : Clip.Reap) : _sim.Season == 0 && !b.Sown ? Clip.Sow : Clip.Hoe,
             BType.Quarry => Clip.Mine,
             BType.Gatherer => Clip.Gather,
             BType.Fisher => Clip.Fish,
