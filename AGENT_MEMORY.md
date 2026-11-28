@@ -2,6 +2,10 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 00:00 — Grass tufts of thin blades instead of big paper leaves (all eras)
+- Default-camera shots at seed 1000 years 3 and 30 showed the meadow dominated by the scatter kit's big folded leaf tufts.
+- Files: game/src/MeshKit.cs (GrassTuft: eleven thin tapering blades leaning out from one root in four greens, one triangle each; no longer loads scatter_grass).
+- Verification: build OK; year-30 default view at 1280x720 shows fine grass tufts; metrics: 30 FPS, GPU 1.49 ms, CPU ~1%, RAM ~440 MB. Also seen: thought clouds show through trees (no depth test, known).
 ## 2026-11-28 23:37 — Update clip 31 published
 - Published publicly: https://youtu.be/ZlDYk77f8A0 (0:54). Scenes: night at the wild camp (squatting, spit, hide frame, embers), wild boar, the year-20 hide-tent camp, log and stone piles, elders and shore children.
 - Frames checked: the first caption is cut off; the boar scene is mostly hidden by the cave rock (a boar wanders into the last scene); the kneeling elders are not clearly visible. The description says so.

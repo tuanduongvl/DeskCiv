@@ -1439,13 +1439,16 @@ public sealed class MeshKit
 
     public static ArrayMesh GrassTuft()
     {
-        if (LoadKit("scatter_grass") is ArrayMesh kit) return kit;
+        // A tuft of thin grass blades fanning out from one root, each a single tapering blade leaning outwards,
+        // in several greens (the scatter shader bends the tips in the wind and takes the season's tint).
         var m = new MeshKit();
-        Color[] shades = { new(0.34f, 0.56f, 0.24f), new(0.42f, 0.62f, 0.27f), new(0.29f, 0.49f, 0.22f) };
-        for (int i = 0; i < 5; i++)
+        Color[] shades = { new(0.34f, 0.56f, 0.24f), new(0.42f, 0.62f, 0.27f), new(0.29f, 0.49f, 0.22f), new(0.5f, 0.62f, 0.3f) };
+        for (int i = 0; i < 11; i++)
         {
-            float a = i * 2.4f, r = 0.08f + i * 0.055f;
-            m.Prism(new Vector3(MathF.Cos(a) * r, 0, MathF.Sin(a) * r), 0.075f, 0.01f, 0.34f + (i % 3) * 0.11f, 3, shades[i % 3]);
+            float a = i * 2.399963f, r = 0.03f + (i % 4) * 0.025f, h = 0.25f + (i * 7 % 5) * 0.075f, lean = 0.08f + (i % 3) * 0.06f, w = 0.022f + (i % 2) * 0.008f;
+            Vector3 dir = new(MathF.Cos(a), 0, MathF.Sin(a)), side = new(-dir.Z, 0, dir.X);
+            Vector3 root = dir * r;
+            m.Face(root + Vector3.Down * 0.5f, root - side * w, root + side * w, root + dir * lean + Vector3.Up * h, shades[i % 4]);
         }
         return m.Build();
     }
