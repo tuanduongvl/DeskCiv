@@ -2,6 +2,10 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 01:23 — Farming-era carried loads redrawn
+- Previews (--preview-load) showed grain and flour as faceted gems, bread as three boxes on a board, grapes as a flat purple disc, wine as a cone and tools as bars on a board.
+- Files: game/src/MeshKit.cs (Load: Grain = a tied sheaf of 16 straw stalks with heavy ears; Flour = cloth sack tied at the neck; Bread = basket of three round loaves with a scored cross; Grapes = basket of three tapering grape bunches with vine leaves; Wine = clay jar with belly, neck, rim, two handles and a dark stopper; Tools = bundle of three wooden handles with iron axe, hoe and sickle heads, tied).
+- Verification: build OK; previews of all six read as the object; the scored cross on the loaves is too small to see.
 ## 2026-11-29 00:53 — New Stone Age: furrowed fields, burial cairns instead of headstones
 - Audit at seed 1000, year 60 (default view, --look=Hut, Field, Storehouse): fields were a flat striped slab with hard edges; graves were grey rectangular headstones (anachronistic before the Iron Age).
 - Files: game/src/MeshKit.cs (field: grassy headland border (season-tinted by the field shader), dark furrow bottoms and nine rounded soil ridges built with Gable; new Cairn: a turf mound heaped with nine field stones and one upright slab), game/src/WorldView.cs (_cairns: graves are drawn as cairns in eras 0–2 and as headstones from era 3; graves are redrawn when the era changes).

@@ -859,16 +859,44 @@ public sealed class MeshKit
                 m.Fish(hands + new Vector3(0.02f, 0.1f, 0.15f), 1.66f, 0.46f);
                 break;
             case Res.Grain:
-                m.Prism(hands + Vector3.Down * 0.2f, 0.25f, 0.32f, 0.36f, 8, new Color(0.84f, 0.7f, 0.33f)).Prism(hands + Vector3.Up * 0.16f, 0.32f, 0.08f, 0.24f, 8, new Color(0.9f, 0.77f, 0.38f));
+                // A sheaf carried in the arms: straw stalks tied with a band, heavy ears at the front.
+                for (int i = 0; i < 16; i++)
+                {
+                    float a = i * 2.399963f, r = 0.13f * MathF.Sqrt((i + 0.5f) / 16f);
+                    var off = new Vector3(MathF.Cos(a) * r, MathF.Sin(a) * r, 0);
+                    m.Cylinder(hands + off + new Vector3(0, 0.05f, -0.45f), hands + off * 1.6f + new Vector3(0, 0.1f, 0.35f), 0.012f, 0.012f, 4, new Color(0.82f, 0.7f, 0.38f));
+                    m.Cylinder(hands + off * 1.6f + new Vector3(0, 0.1f, 0.35f), hands + off * 1.9f + new Vector3(0, 0.08f, 0.55f), 0.03f, 0.012f, 5, new Color(0.88f, 0.72f, 0.3f));
+                }
+                m.Cylinder(hands + new Vector3(0, 0.07f, -0.08f), hands + new Vector3(0, 0.07f, 0.02f), 0.15f, 0.15f, 8, new Color(0.62f, 0.5f, 0.26f));
                 break;
             case Res.Flour:
-                m.Prism(hands + Vector3.Down * 0.2f, 0.25f, 0.32f, 0.36f, 8, new Color(0.93f, 0.9f, 0.8f)).Prism(hands + Vector3.Up * 0.16f, 0.32f, 0.08f, 0.24f, 8, new Color(0.96f, 0.94f, 0.86f));
+                // A cloth sack of flour, tied at the neck, dusty white.
+                Color cloth = new(0.86f, 0.82f, 0.72f);
+                m.Cylinder(hands + Vector3.Down * 0.22f, hands + Vector3.Up * 0.12f, 0.24f, 0.3f, 10, cloth, cloth.Darkened(0.05f));
+                m.Cylinder(hands + Vector3.Up * 0.12f, hands + Vector3.Up * 0.3f, 0.3f, 0.07f, 10, cloth.Lightened(0.05f));
+                m.Cylinder(hands + Vector3.Up * 0.29f, hands + Vector3.Up * 0.33f, 0.075f, 0.075f, 6, new Color(0.5f, 0.38f, 0.24f));
+                m.Cylinder(hands + Vector3.Up * 0.33f, hands + Vector3.Up * 0.42f, 0.06f, 0.1f, 6, cloth);
                 break;
             case Res.Grapes:
-                m.Prism(hands + Vector3.Down * 0.18f, 0.22f, 0.3f, 0.3f, 9, Thatch).Prism(hands + Vector3.Up * 0.1f, 0.27f, 0.08f, 0.14f, 8, new Color(0.36f, 0.16f, 0.45f));
+                // A basket of grape bunches: each bunch a tapering cluster of round grapes, with vine leaves.
+                m.Prism(hands + Vector3.Down * 0.18f, 0.22f, 0.3f, 0.28f, 10, Thatch.Darkened(0.1f)).Prism(hands + Vector3.Up * 0.08f, 0.31f, 0.31f, 0.04f, 10, Thatch.Darkened(0.35f), false);
+                foreach ((float bx, float bz, float ba) in new[] { (-0.12f, -0.06f, 0.4f), (0.12f, 0.02f, 2.1f), (0f, 0.14f, 4.0f) })
+                    for (int i = 0; i < 12; i++)
+                    {
+                        float k = i / 12f, a = i * 2.4f, r = 0.07f * (1 - k);
+                        var at = hands + new Vector3(bx + MathF.Cos(ba) * k * 0.14f + MathF.Cos(a) * r, 0.14f, bz + MathF.Sin(ba) * k * 0.14f + MathF.Sin(a) * r);
+                        m.Prism(at, 0.032f, 0.022f, 0.04f, 6, new Color(0.32f, 0.12f, 0.38f).Lightened((i % 3) * 0.05f));
+                    }
+                foreach (float a in new[] { 1.0f, 3.3f }) m.Box(hands + new Vector3(MathF.Cos(a) * 0.2f, 0.17f, MathF.Sin(a) * 0.2f), new Vector3(0.16f, 0.015f, 0.14f), new Color(0.3f, 0.48f, 0.2f), a);
                 break;
             case Res.Wine:
-                m.Prism(hands + Vector3.Down * 0.28f, 0.1f, 0.26f, 0.32f, 9, new Color(0.66f, 0.38f, 0.24f)).Prism(hands + Vector3.Up * 0.04f, 0.26f, 0.07f, 0.28f, 9, new Color(0.7f, 0.42f, 0.27f));
+                // A fired clay wine jar: round belly, narrow neck, a rim and two handles; a dark wax stopper.
+                Color clay = new(0.68f, 0.4f, 0.25f);
+                m.Cylinder(hands + Vector3.Down * 0.32f, hands + Vector3.Down * 0.08f, 0.1f, 0.24f, 10, clay, clay.Darkened(0.1f));
+                m.Cylinder(hands + Vector3.Down * 0.08f, hands + Vector3.Up * 0.12f, 0.24f, 0.09f, 10, clay.Lightened(0.04f));
+                m.Cylinder(hands + Vector3.Up * 0.12f, hands + Vector3.Up * 0.26f, 0.07f, 0.08f, 8, clay);
+                m.Cylinder(hands + Vector3.Up * 0.26f, hands + Vector3.Up * 0.3f, 0.1f, 0.1f, 8, clay.Darkened(0.1f), new Color(0.25f, 0.12f, 0.1f));
+                foreach (int s in new[] { -1, 1 }) m.Cylinder(hands + new Vector3(s * 0.08f, 0.22f, 0), hands + new Vector3(s * 0.2f, 0.05f, 0), 0.02f, 0.02f, 5, clay);
                 break;
             case Res.Meat:
                 // A haunch of venison with the bone end showing.
@@ -879,12 +907,28 @@ public sealed class MeshKit
                 m.Cylinder(hands + new Vector3(0, 0.05f, 0.48f), hands + new Vector3(0, 0.05f, 0.56f), 0.06f, 0.05f, 6, bone);
                 break;
             case Res.Tools:
-                m.Box(hands, new Vector3(0.5f, 0.12f, 0.4f), Timber);
-                for (int i = 0; i < 3; i++) m.Box(hands + new Vector3(-0.15f + i * 0.15f, 0.1f, 0), new Vector3(0.08f, 0.06f, 0.48f), new Color(0.58f, 0.6f, 0.63f));
+                // A bundle of new tools from the smith: wooden handles with iron heads (axe, hoe, sickle), tied together.
+                Color handle = new(0.55f, 0.4f, 0.25f), iron = new(0.42f, 0.43f, 0.46f);
+                for (int i = 0; i < 3; i++)
+                {
+                    float x = -0.08f + i * 0.08f;
+                    m.Cylinder(hands + new Vector3(x, 0.02f * i, -0.45f), hands + new Vector3(x, 0.02f * i, 0.4f), 0.022f, 0.02f, 6, handle);
+                }
+                m.Box(hands + new Vector3(-0.08f, 0, 0.45f), new Vector3(0.05f, 0.18f, 0.12f), iron);
+                m.Box(hands + new Vector3(0, 0.0f, 0.42f), new Vector3(0.2f, 0.03f, 0.1f), iron);
+                m.Cylinder(hands + new Vector3(0.08f, 0.04f, 0.4f), hands + new Vector3(0.2f, 0.04f, 0.52f), 0.015f, 0.008f, 4, iron);
+                m.Cylinder(hands + new Vector3(-0.15f, 0.02f, -0.1f), hands + new Vector3(0.15f, 0.02f, -0.1f), 0.05f, 0.05f, 6, new Color(0.5f, 0.38f, 0.24f));
                 break;
             default:
-                m.Box(hands, new Vector3(0.56f, 0.08f, 0.42f), Timber);
-                for (int i = 0; i < 3; i++) m.Prism(hands + new Vector3(-0.17f + i * 0.17f, 0.04f, 0), 0.12f, 0.08f, 0.13f, 7, new Color(0.74f, 0.49f, 0.24f));
+                // Bread: a wicker basket of round loaves, golden-brown crusts with a pale scored cross.
+                m.Prism(hands + Vector3.Down * 0.14f, 0.24f, 0.3f, 0.18f, 10, Thatch.Darkened(0.1f)).Prism(hands + Vector3.Up * 0.04f, 0.31f, 0.31f, 0.04f, 10, Thatch.Darkened(0.35f), false);
+                foreach ((float lx, float lz) in new[] { (-0.12f, -0.05f), (0.12f, -0.04f), (0f, 0.13f) })
+                {
+                    var at = hands + new Vector3(lx, 0.02f, lz);
+                    Color crust = new(0.7f, 0.44f, 0.2f);
+                    m.Prism(at, 0.13f, 0.14f, 0.06f, 10, crust.Darkened(0.08f)).Prism(at + Vector3.Up * 0.06f, 0.14f, 0.07f, 0.08f, 10, crust);
+                    m.Box(at + Vector3.Up * 0.13f, new Vector3(0.12f, 0.012f, 0.02f), new Color(0.9f, 0.78f, 0.55f), 0.7f).Box(at + Vector3.Up * 0.13f, new Vector3(0.12f, 0.012f, 0.02f), new Color(0.9f, 0.78f, 0.55f), -0.7f);
+                }
                 break;
         }
         return m.Build();
