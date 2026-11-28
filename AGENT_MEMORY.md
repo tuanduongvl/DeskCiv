@@ -2,6 +2,9 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-28 23:37 — Update clip 31 published
+- Published publicly: https://youtu.be/ZlDYk77f8A0 (0:54). Scenes: night at the wild camp (squatting, spit, hide frame, embers), wild boar, the year-20 hide-tent camp, log and stone piles, elders and shore children.
+- Frames checked: the first caption is cut off; the boar scene is mostly hidden by the cave rock (a boar wanders into the last scene); the kneeling elders are not clearly visible. The description says so.
 ## 2026-11-28 23:32 — Stone Age gatherer shelter and store heap
 - Files: game/src/MeshKit.cs (CampBuilding Gatherer: two hides over a ridge pole make a pitched shelter that sags slightly between frames, instead of a flat slab; Storehouse: the box heap is now a hide-covered mound weighed down with three stones).
 - Verification: build OK; year-20 shot (--look=Gatherer --distance=12) shows the pitched shelter beside the sewn tents.
