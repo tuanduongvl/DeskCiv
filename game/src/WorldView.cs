@@ -514,7 +514,8 @@ void fragment() {
     private StandardMaterial3D _vertexColors;
     private ShaderMaterial _fieldMaterial;
     private NoiseTexture2D _noiseTexture;
-    private MultiMesh _cairns, _waterHoles, _earlySites;
+    private MultiMesh _cairns, _waterHoles, _earlySites, _hutYards;
+    private int _lastYards = -1;
     private int _graveEra = -1;
     private MultiMesh _crops, _people, _cargo, _graves, _sites, _glow, _stumps, _hedges;
     private readonly MultiMesh[] _piles = new MultiMesh[4];
@@ -613,6 +614,7 @@ void fragment() {
         _cairns = AddInstances(MeshKit.Cairn(), vertexColors, false, 32);
         _sites = AddInstances(MeshKit.Site(), vertexColors, false, 8, true);
         _earlySites = AddInstances(MeshKit.EarlySite(), vertexColors, false, 8, true);
+        _hutYards = AddInstances(MeshKit.HutYard(), vertexColors, false, 32, true);
         _rubble = AddInstances(MeshKit.Rubble(), vertexColors, false, 4, true);
         _trenches = AddInstances(MeshKit.Trench(), vertexColors, false, 8, true);
         if (MeshKit.Factory() is ArrayMesh factory)
@@ -1778,7 +1780,7 @@ void fragment() {
         var variantCounts = new int[_buildings.Length];
         var olderCounts = new int[_buildings.Length];
         float renovated = (s.Year - _renovationStart) / RenovationYears;
-        int crops = 0, glows = 0, sites = 0, rubble = 0, stooks = 0, earlySites = 0;
+        int crops = 0, glows = 0, sites = 0, rubble = 0, stooks = 0, earlySites = 0, yards = 0;
         Ensure(_rubble, 4);
         if (s.Wild) _sawWild = true;
         else if (_sawWild) { _sawWild = false; _wildEndedAt = s.Year; }
@@ -1859,6 +1861,24 @@ void fragment() {
                 Color ripe = s.ActiveEvent switch { 1 => new Color(0.66f, 0.5f, 0.28f), 4 => new Color(0.98f, 0.78f, 0.22f), _ => new Color(0.9f, 0.74f, 0.28f) };
                 _crops.SetInstanceColor(crops++, b.Harvested > 0.95f ? new Color(0.78f, 0.68f, 0.42f) : green.Lerp(ripe, Mathf.SmoothStep(0.55f, 1f, b.Growth)));
             }
+            // From the New Stone Age to the Iron Age a lived-in house has a yard corner beside its door, on open ground.
+            if (b.Type == BType.Hut && b.Built && b.Occupants > 0 && s.Era is >= 1 and <= 3 && yards < 64)
+            {
+                // Beside the door if that is open ground, else along either side wall.
+                Vector3? spot = null;
+                float yardTurn = 0;
+                foreach ((Vector3 local, float t) in new[] { (new Vector3(2.6f, 0, 3.4f), 0f), (new Vector3(4.0f, 0, 0.5f), -MathF.PI / 2), (new Vector3(-4.0f, 0, 0.5f), MathF.PI / 2) })
+                {
+                    Vector3 p = new Vector3(b.X, 0, b.Z) + local.Rotated(Vector3.Up, yaw);
+                    if (s.Tiles.Length > 0 && s.Tiles[Simulation.TileAt(p.X, p.Z)] == TileKind.Free) { spot = p; yardTurn = t; break; }
+                }
+                if (spot is Vector3 at)
+                {
+                    at.Y = _map.Height(at.X, at.Z);
+                    Ensure(_hutYards, yards + 1);
+                    _hutYards.SetInstanceTransform(yards++, new Transform3D(new Basis(Vector3.Up, yaw + yardTurn), at));
+                }
+            }
             if (b.Type == BType.Storehouse && b.Built)
             {
                 // Goods piles beside the store: logs and stone along the sides, sacks and barrels behind, one unit per level.
@@ -1909,6 +1929,8 @@ void fragment() {
         _glow.VisibleInstanceCount = glows;
         _sites.VisibleInstanceCount = sites;
         _earlySites.VisibleInstanceCount = earlySites;
+        _hutYards.VisibleInstanceCount = yards;
+        if (yards != _lastYards) { _lastYards = yards; GD.Print($"DeskCiv: {yards} house yards"); }
         _rubble.VisibleInstanceCount = rubble;
         for (int k = 0; k < _piles.Length; k++) _piles[k].VisibleInstanceCount = piles[k];
         UpdateHedges(s);

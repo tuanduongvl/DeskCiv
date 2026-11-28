@@ -1623,6 +1623,25 @@ public sealed class MeshKit
     }
 
     /// <summary>A stook: sheaves of cut grain stood together to dry, about 1.4 m tall.</summary>
+    /// <summary>A farmyard corner beside a house door: storage jars, a basket, a chopping log with an axe-split pile, and a small drying rack.</summary>
+    public static ArrayMesh HutYard()
+    {
+        var m = new MeshKit();
+        Color clay = new(0.66f, 0.42f, 0.27f), wood = new(0.45f, 0.33f, 0.21f);
+        foreach ((float x, float z, float h) in new[] { (0f, 0f, 0.55f), (0.45f, 0.2f, 0.42f) })
+        {
+            m.Cylinder(new Vector3(x, 0, z), new Vector3(x, h * 0.55f, z), 0.13f, 0.22f, 10, clay, clay.Darkened(0.2f));
+            m.Cylinder(new Vector3(x, h * 0.55f, z), new Vector3(x, h, z), 0.22f, 0.1f, 10, clay.Lightened(0.05f), new Color(0.18f, 0.12f, 0.08f));
+        }
+        m.Basket(new Vector3(-0.5f, 0, 0.35f), 0.25f, 0.28f, new Color(0.84f, 0.7f, 0.36f));
+        m.Cylinder(new Vector3(0.2f, 0, 1.1f), new Vector3(0.2f, 0.4f, 1.1f), 0.22f, 0.22f, 9, wood, new Color(0.75f, 0.6f, 0.4f));
+        for (int i = 0; i < 5; i++) m.Box(new Vector3(0.75f + (i % 3) * 0.14f, 0.07f + (i / 3) * 0.12f, 1.05f), new Vector3(0.1f, 0.1f, 0.5f), wood.Lightened(0.1f), 0.1f * i);
+        foreach (float x in new[] { -1.4f, -0.4f }) m.Cylinder(new Vector3(x, 0, 1.6f), new Vector3(x, 1.2f, 1.6f), 0.035f, 0.03f, 5, wood);
+        m.Cylinder(new Vector3(-1.45f, 1.15f, 1.6f), new Vector3(-0.35f, 1.15f, 1.6f), 0.025f, 0.025f, 5, wood);
+        m.Box(new Vector3(-0.9f, 0.85f, 1.6f), new Vector3(0.7f, 0.55f, 0.02f), new Color(0.6f, 0.47f, 0.33f));
+        return m.Build();
+    }
+
     /// <summary>A round wattle fold about 10 m across: stakes with woven hazel bands between them and a gap for a gate.</summary>
     public static ArrayMesh Fold()
     {

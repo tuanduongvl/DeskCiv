@@ -2,6 +2,9 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 04:59 — Yard corners at lived-in houses (Fable #18 item 10)
+- Files: game/src/MeshKit.cs (new HutYard: two clay storage jars, a basket of grain, a chopping log with a split-wood pile, a small hide drying rack), game/src/WorldView.cs (_hutYards: eras 1–3, for built huts with occupants; placed beside the door, else along either side wall, only on a Free tile; logs the count when it changes).
+- Verification: build OK; seed 1000, year 65, --view=200,165,24: jars, baskets and logs beside the houses; log "4 house yards" (many door sides face roads or neighbours, so only some houses get one).
 ## 2026-11-29 04:30 — Saddle quern before the Iron Age (Fable #18 item 9)
 - Files: game/src/MeshKit.cs (EarlyQuern flag; Moving(Mill) when set: a saddle quern on a log (dished stone with flour, loaf-shaped rubbing stone), a grain basket and a flour bowl, gently rocked (mode 2, 0.06 rad) at ground level 2.9 m left and 4.4 m in front of the mill), game/src/WorldView.cs (UpdateEraLook sets EarlyQuern for eras 0–2 and rebuilds the mill's moving part when crossing into the Iron Age, where the rotary quern returns).
 - Verification: build OK; seed 1000 year 65, --view=223,172,14 (mill at 226,166): the quern sits on the ground before the mill door, small but readable. Rocking not checked in motion.
