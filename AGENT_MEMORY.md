@@ -2,6 +2,9 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 05:38 — Update clip 33 published
+- Published publicly: https://youtu.be/btqL6eaUZ1s. Scenes: Neolithic bake house, water fetching at the water hole, wattle folds, saddle quern, house yards, village from above (seed 1000, years 65–70).
+- Frames checked: the quern scene is hidden by a roof and the fold scene shows only part of a fold (the recorder's lead time lands the camera differently from the test shots); the water hole and bake house scenes are clear. The description says so.
 ## 2026-11-29 05:33 — Villagers fetch water at the well (Fable #18 item 3)
 - Files: game/src/Sim/Simulation.cs (WaterPhase = 10; Wander, eras 1–5, by day, outside gatherings, Cosmetic RNG 30%: women 14–59 and children 8–13 with a home (not porters or builders) walk to the near edge of their store's water hole or well, found with the same first-free-spot rule WorldView uses, kneel there and stay four times longer), game/src/SimHost.cs (WaterPhase kneels with the Gather clip; thought 💧 = code 21), game/src/WorldView.cs (emoji 21 = 💧).
 - Tuning: women alone at 15% gave no fetchers at all over 10 minutes of year 65 (few women wander; most work), so children were added and the chance raised: about 1.4 fetchers at a time on average.
