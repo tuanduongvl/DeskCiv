@@ -718,6 +718,9 @@ public sealed class MeshKit
         return m.Build();
     }
 
+    /// <summary>Before the Iron Age a mill grinds on a saddle quern; the rotary quern comes later. Set by the renderer.</summary>
+    public static bool EarlyQuern;
+
     /// <summary>An animated part. Mode 0 spins around local Z, mode 1 slides up and down, mode 2 rocks around local Z.</summary>
     public readonly record struct MovingPart(ArrayMesh Mesh, Vector3 Pivot, Basis Local, float Speed, int Mode, float Amount);
 
@@ -761,6 +764,16 @@ public sealed class MeshKit
                 }
                 m.Box(Vector3.Zero, new Vector3(0.34f, 0.34f, 1.7f), wood.Darkened(0.2f));
                 return new MovingPart(LoadKit("rotor_watermill") ?? m.Build(), new Vector3(0, 2.05f, -4.6f), SpinSide, -0.8f, 0, 0);
+            case BType.Mill when EarlyQuern:
+                // A saddle quern on a log: a long dished stone and a loaf-shaped rubbing stone pushed back and forth
+                // (rocked about local Z by the shader), with a basket of grain and a wooden bowl of flour beside it.
+                m.Cylinder(new Vector3(-0.55f, 0.18f, 0), new Vector3(0.55f, 0.18f, 0), 0.2f, 0.2f, 8, wood.Darkened(0.2f), wood.Lightened(0.2f));
+                m.Box(new Vector3(0, 0.42f, 0), new Vector3(1.0f, 0.12f, 0.45f), stone.Darkened(0.1f));
+                m.Box(new Vector3(0, 0.47f, 0), new Vector3(0.84f, 0.03f, 0.32f), new Color(0.86f, 0.82f, 0.72f));
+                m.Cylinder(new Vector3(-0.05f, 0.56f, -0.14f), new Vector3(-0.05f, 0.56f, 0.14f), 0.09f, 0.09f, 8, stone.Lightened(0.05f));
+                m.Prism(new Vector3(0.85f, 0, 0.35f), 0.22f, 0.27f, 0.3f, 10, new Color(0.62f, 0.48f, 0.28f)).Prism(new Vector3(0.85f, 0.28f, 0.35f), 0.25f, 0.08f, 0.1f, 9, new Color(0.84f, 0.7f, 0.36f));
+                m.Prism(new Vector3(-0.8f, 0, 0.3f), 0.12f, 0.2f, 0.12f, 10, wood).Prism(new Vector3(-0.8f, 0.12f, 0.3f), 0.18f, 0.05f, 0.05f, 9, new Color(0.93f, 0.9f, 0.82f));
+                return new MovingPart(m.Build(), new Vector3(-2.9f, 0, 4.4f), Basis.Identity, 1.6f, 2, 0.06f);
             case BType.Mill:
                 // Built upright, then laid into the spin frame. Round stones on a round stone plinth that reaches the
                 // ground, so only the handle shows the turning and nothing floats in front of the mill.

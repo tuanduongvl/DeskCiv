@@ -2,6 +2,9 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 04:30 — Saddle quern before the Iron Age (Fable #18 item 9)
+- Files: game/src/MeshKit.cs (EarlyQuern flag; Moving(Mill) when set: a saddle quern on a log (dished stone with flour, loaf-shaped rubbing stone), a grain basket and a flour bowl, gently rocked (mode 2, 0.06 rad) at ground level 2.9 m left and 4.4 m in front of the mill), game/src/WorldView.cs (UpdateEraLook sets EarlyQuern for eras 0–2 and rebuilds the mill's moving part when crossing into the Iron Age, where the rotary quern returns).
+- Verification: build OK; seed 1000 year 65, --view=223,172,14 (mill at 226,166): the quern sits on the ground before the mill door, small but readable. Rocking not checked in motion.
 ## 2026-11-29 04:01 — Wattle folds for the herds; seasonal pasture set up at start (Fable #18 item 4)
 - Files: game/src/MeshKit.cs (new Fold: a 10 m ring of 17 stakes with three woven bands between them and a gate gap), game/src/Wildlife.cs (_foldSpots: one fold per sheep or cattle group; UpdateFolds every 2 s in eras 1–3, hiding folds whose centre tile is no longer free; gate faces the village).
 - Bug fixed: MoveHerdsForSeason ran only when the season changed, so a world started in the default season never set up folds and summer pastures until the next season change. UpdateFolds now calls it once if _folds is null.

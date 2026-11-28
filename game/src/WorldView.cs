@@ -1616,6 +1616,11 @@ void fragment() {
     {
         if (era != _clothEra)
         {
+            if ((era <= 2) != MeshKit.EarlyQuern)
+            {
+                MeshKit.EarlyQuern = era <= 2;
+                ApplyMovingPart((int)BType.Mill);
+            }
             _clothEra = era;
             _wildlife.SetEra(era);
             (Color a, Color b, float dye) = era switch
