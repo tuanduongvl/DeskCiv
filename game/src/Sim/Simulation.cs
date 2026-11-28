@@ -695,6 +695,7 @@ public sealed class Simulation
 
     public void Step()
     {
+        if (!Night) _nightSince = Tick + 1;
         Tick++;
         if (Tick % 10 == 0) UpdateWorld(1f);
         for (int i = 0; i < People.Count; i++) UpdatePerson(People[i], Rules.TickSeconds);
@@ -922,7 +923,13 @@ public sealed class Simulation
         return (fx + MathF.Sin(factory.Yaw) * gate, fz + MathF.Cos(factory.Yaw) * gate);
     }
 
-    private bool RestsNow(Person p) => Night && (p.Id % 5 == 0 || Wild && p.Id % 5 < 3);
+    private bool RestsNow(Person p) => Night && (p.Id % 5 == 0 || Wild && p.Id % 5 < 3)
+        // On a night far longer than any real one (a desktop left dark for days) sleepers take turns, half at a time,
+        // so a trade whose only worker sleeps every night does not stand idle for ever.
+        && !(Tick - _nightSince > 6000 && (Tick / 3000 + p.Id) % 2 == 0);
+
+    /// <summary>The tick this night began (not saved: a loaded world starts its night afresh).</summary>
+    private long _nightSince;
 
     private void Choose(Person p)
     {
@@ -1084,6 +1091,13 @@ public sealed class Simulation
         float x = cx + Cosmetic.R(-radius, radius), z = cz + Cosmetic.R(-radius, radius);
         // At the bank she kneels on the spot itself, not a step towards the water.
         if ((washing || summerBank || camping) && !Map.Walkable(x, z)) (x, z) = (cx, cz);
+        // Nobody stands in the camp fire: a spot inside the hearth ring moves out to its edge.
+        if (Wild && Dist2(x, z, CampX, CampZ) < 2.2f * 2.2f)
+        {
+            float ox = x - CampX, oz = z - CampZ, ol = MathF.Sqrt(ox * ox + oz * oz);
+            if (ol < 0.01f) (ox, oz, ol) = (MathF.Cos(p.Id), MathF.Sin(p.Id), 1f);
+            (x, z) = (CampX + ox / ol * 2.2f, CampZ + oz / ol * 2.2f);
+        }
         p.Act = Act.Wander;
         p.Timer = Cosmetic.R(3, 11);
         // A washer stays at the bank a good while once she gets there (the timer only runs on arrival).
@@ -2489,12 +2503,14 @@ public sealed class Simulation
         foreach (int tile in link) PlanRoad(tile);
     }
 
-    private void AddLandmark(int kind, int x, int z, int hx, int hz, float yaw)
+    private void AddLandmark(int kind, int x, int z, int hx, int hz, float yaw, bool keepRoads = false)
     {
         for (int dz = -hz; dz <= hz; dz++)
         for (int dx = -hx; dx <= hx; dx++)
         {
             int tile = x + dx + (z + dz) * Rules.TileNx;
+            // A quay laid along a waterfront street leaves the street open: people walk along the quayside.
+            if (keepRoads && Tiles[tile] == TileKind.Road) continue;
             RoadQueue.Remove(tile);
             Tiles[tile] = TileKind.Building;
             ClearTrees(tile);
@@ -2685,6 +2701,40 @@ public sealed class Simulation
                 FieldToHut(chosen, hutX, hutZ, hutDir);
                 Log("A riverside field makes way for the new quay", TileCenter(sx + sz * Rules.TileNx).X, TileCenter(sx + sz * Rules.TileNx).Z, 2);
             }
+        }
+        // A town whose waterfront near the anchorage is all street gets its quay along that street (a quayside road).
+        if (Era >= 5 && !Has(5))
+        {
+            int qtx = (int)((CenterX + 41 + WorldMap.SizeX / 2) / Rules.TileSize);
+            float townSide = MathF.Sign(CenterZ - Map.RiverCenter(CenterX));
+            int best = int.MaxValue, bx = 0, bz = 0, bhx = 0, bhz = 0;
+            float byaw = 0;
+            (int ax, int az, int wx, int wz, float yaw)[] shapes = { (1, 0, 0, -1, MathF.PI), (1, 0, 0, 1, 0), (0, 1, 1, 0, MathF.PI / 2), (0, 1, -1, 0, -MathF.PI / 2) };
+            for (int z = cz - 45; z <= cz + 45; z++)
+            for (int x = cx - 45; x <= cx + 45; x++)
+            {
+                int d = (x - qtx) * (x - qtx) + (z - cz) * (z - cz);
+                if (d >= best || d > 40 * 40 || !InGrid(x, z)) continue;
+                (float lx, float lz) = TileCenter(x + z * Rules.TileNx);
+                if (MathF.Abs(lx - (CenterX + 25)) < 11 || MathF.Sign(lz - Map.RiverCenter(lx)) != townSide) continue;
+                foreach (var (ax, az, wx, wz, yaw) in shapes)
+                {
+                    int wet = 0;
+                    bool open = true;
+                    for (int k = -2; k <= 2 && open; k++)
+                    {
+                        int sx = x + ax * k, sz = z + az * k;
+                        open = InGrid(sx, sz) && Tiles[sx + sz * Rules.TileNx] is TileKind.Free or TileKind.Road
+                               && !(RailRow >= 0 && sz == RailRow);
+                        int ex = sx + wx, ez = sz + wz;
+                        if (!open || !InGrid(ex, ez)) continue;
+                        (float px, float pz) = TileCenter(ex + ez * Rules.TileNx);
+                        if (Map.Height(px, pz) < WorldMap.WaterLevel + 0.1f && MathF.Abs(px) < WorldMap.SizeX / 2 - 8 && MathF.Abs(pz) < WorldMap.SizeZ / 2 - 8) wet++;
+                    }
+                    if (open && wet >= 3) { (best, bx, bz, bhx, bhz, byaw) = (d, x, z, 2 * ax, 2 * az, yaw); break; }
+                }
+            }
+            if (best < int.MaxValue) AddLandmark(5, bx, bz, bhx, bhz, byaw, keepRoads: true);
         }
         // A railway station in the 20th century, laid out like the factory: east-west, entrance facing the centre.
         // The line runs west along the row behind it into a tunnel in the hills, so the station goes where that row is

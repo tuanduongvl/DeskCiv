@@ -884,19 +884,21 @@ public sealed class MeshKit
     {
         var m = new MeshKit();
         Color hide = new(0.3f, 0.25f, 0.2f), mane = new(0.2f, 0.16f, 0.13f), snout = new(0.55f, 0.45f, 0.4f), leg = new(0.16f, 0.13f, 0.11f), tusk = new(0.92f, 0.88f, 0.78f);
-        m.Cylinder(new Vector3(0, 0.62f, -0.55f), new Vector3(0, 0.66f, 0.35f), 0.2f, 0.27f, 9, hide, hide.Darkened(0.1f));
-        m.Cylinder(new Vector3(0, 0.66f, 0.35f), new Vector3(0, 0.58f, 0.75f), 0.26f, 0.14f, 9, hide);
-        m.Cylinder(new Vector3(0, 0.58f, 0.75f), new Vector3(0, 0.5f, 0.92f), 0.12f, 0.08f, 8, snout, snout.Darkened(0.3f));
-        m.Box(new Vector3(0, 0.92f, 0.05f), new Vector3(0.08f, 0.1f, 0.85f), mane);
+        // Deep chest and high shoulders, tapering to narrow hindquarters; the head is big and wedge-shaped.
+        m.Cylinder(new Vector3(0, 0.76f, -0.6f), new Vector3(0, 0.8f, 0.2f), 0.24f, 0.31f, 10, hide, hide.Darkened(0.1f));
+        m.Cylinder(new Vector3(0, 0.82f, 0.2f), new Vector3(0, 0.76f, 0.5f), 0.32f, 0.27f, 10, hide);
+        m.Cylinder(new Vector3(0, 0.76f, 0.5f), new Vector3(0, 0.66f, 0.92f), 0.25f, 0.11f, 9, hide.Lightened(0.03f));
+        m.Cylinder(new Vector3(0, 0.66f, 0.92f), new Vector3(0, 0.62f, 1.06f), 0.1f, 0.08f, 8, snout, snout.Darkened(0.3f));
+        m.Box(new Vector3(0, 1.12f, 0.12f), new Vector3(0.09f, 0.12f, 0.8f), mane);
         foreach (int s in new[] { -1, 1 })
         {
-            m.Cylinder(new Vector3(s * 0.07f, 0.48f, 0.86f), new Vector3(s * 0.11f, 0.56f, 0.88f), 0.018f, 0.006f, 4, tusk);
-            m.Box(new Vector3(s * 0.12f, 0.78f, 0.55f), new Vector3(0.05f, 0.1f, 0.06f), mane);
+            m.Cylinder(new Vector3(s * 0.07f, 0.6f, 0.98f), new Vector3(s * 0.12f, 0.69f, 1.0f), 0.02f, 0.006f, 4, tusk);
+            m.Box(new Vector3(s * 0.13f, 0.98f, 0.62f), new Vector3(0.06f, 0.12f, 0.07f), mane);
         }
-        m.Cylinder(new Vector3(0, 0.66f, -0.56f), new Vector3(0, 0.45f, -0.66f), 0.02f, 0.015f, 4, mane);
-        foreach (float x in new[] { -0.11f, 0.11f })
-        foreach (float z in new[] { -0.4f, 0.35f })
-            m.Cylinder(new Vector3(x, 0.42f, z), new Vector3(x, 0f, z), 0.05f, 0.035f, 6, leg);
+        m.Cylinder(new Vector3(0, 0.8f, -0.62f), new Vector3(0, 0.58f, -0.72f), 0.02f, 0.015f, 4, mane);
+        foreach (float x in new[] { -0.12f, 0.12f })
+        foreach (float z in new[] { -0.42f, 0.38f })
+            m.Cylinder(new Vector3(x, 0.52f, z), new Vector3(x, 0f, z), 0.06f, 0.04f, 6, leg);
         return m.Build();
     }
 

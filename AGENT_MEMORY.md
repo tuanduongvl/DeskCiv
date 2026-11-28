@@ -2,6 +2,14 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-28 21:45 — Nobody stands in the camp fire; sturdier fixes the tests exposed (night shifts, quayside quay)
+- Seen on screen: a villager standing in the middle of the camp fire (year 2, --view=110,176,16 --azimuth=180). Boar seen in game at year 2 (--view=110,176,16), looking slender, so it was made stockier.
+- Files: game/src/Sim/Simulation.cs:
+  - Wander: in the wild years a target within 2.2 m of the camp fire is moved out to 2.2 m.
+  - RestsNow: on a night lasting more than 6000 ticks (twice the test pattern's 3000-tick nights; a desktop left dark for days) the habitual sleepers take turns, half at a time every 3000 ticks. _nightSince is not saved. Found because seed 8919 (always-night test) had its only quarry worker be person 0, who rested every night, so no stone was ever made, the bakery was never finished and the bread chain never ran.
+  - Quay: a fourth placement pass for towns whose waterfront near the anchorage is all street: a 5-tile strip of free or road tiles (not the rail row) with at least 3 wet tiles alongside, within 160 m; AddLandmark(..., keepRoads: true) leaves road tiles as road so the bank street stays open. Found because seed 5555's centre sits on the bank and every bank strip near the anchorage was road.
+- game/src/MeshKit.cs: Boar stockier (deep chest, high shoulders, wedge head), body kept above the 45% leg line.
+- Verification: SimTests ALL PASSED (8 full seeds, 138.7 s) after both fixes; before them 2 failures (seed 8919 bread chain, full 5555 no quay). The quayside quay on seed 5555 and the fire-avoidance have not been checked on screen.
 ## 2026-11-28 21:09 — Wild-years children and elders have something to do (Fable #17 item 8)
 - Files: game/src/Sim/Simulation.cs (Wander, wild years, by day, outside gatherings, Cosmetic RNG only: elders (60+) sit 2.6 m from the camp fire 60% of the time; children 4–13 join a shore gatherer 50% of the time; both kneel once there (WashPhase, gathering pose) and stay four times longer), game/src/SimHost.cs (their thought cloud: children 🐚, elders 🧥 working hides), game/src/WorldView.cs (emoji 20 = 🧥).
 - Verification: SimTests ALL PASSED (8 seeds, 106 s). A shot at year 2, 11:00, --view=110,178,14 at 60 s was blocked by the cave rock, so the kneeling elders and shore children have not been seen on screen yet.
