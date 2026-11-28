@@ -242,7 +242,7 @@ void fragment() { ALBEDO = COLOR.rgb * texture(albedo, UV).rgb; }";
         int[] wanted = { 4 + 3 * _fields, 1 + _fields, 4 + _huts / 2 };
         for (int i = 0; i < 3; i++) _herds[i].Mesh.VisibleInstanceCount = farming ? Math.Clamp(wanted[i], 0, _herds[i].Agents.Length) : 0;
         if (_herds.Length > 4) _herds[4].Mesh.VisibleInstanceCount = _era <= 1 ? _herds[4].Agents.Length : 0;
-        _boats.Mesh.VisibleInstanceCount = _frozen ? 0 : _era >= 2 ? Math.Clamp(_fishers, 1, _boats.Agents.Length) : _era == 1 ? Math.Min(2, _boats.Agents.Length) : 0;
+        _boats.Mesh.VisibleInstanceCount = _frozen ? 0 : _era >= 2 ? Math.Clamp(_fishers, 1, _boats.Agents.Length) : _era == 1 ? Math.Clamp(1 + _fishers, 2, Math.Min(4, _boats.Agents.Length)) : 0;
         if (_skaters != null) _skaters.Mesh.VisibleInstanceCount = _frozen ? _skaters.Agents.Length : 0;
         if (_barges != null) _barges.Mesh.VisibleInstanceCount = _frozen || _era < 5 ? 0 : Math.Min(_barges.Agents.Length, 1 + _huts / 40);
         if (_carts != null)

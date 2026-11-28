@@ -1224,11 +1224,18 @@ public sealed class MeshKit
     {
         var m = new MeshKit();
         Color log = new(0.36f, 0.25f, 0.15f), inside = new(0.55f, 0.4f, 0.24f), skin = new(0.72f, 0.52f, 0.38f), hide = new(0.48f, 0.36f, 0.24f);
-        m.Box(new Vector3(0, 0.25f, 0), new Vector3(0.95f, 0.5f, 4.6f), log).Box(new Vector3(0, 0.27f, 2.55f), new Vector3(0.6f, 0.4f, 0.6f), log, 0.6f).Box(new Vector3(0, 0.27f, -2.55f), new Vector3(0.6f, 0.4f, 0.6f), log, 0.6f);
-        m.Box(new Vector3(0, 0.49f, 0), new Vector3(0.7f, 0.03f, 4.1f), inside);
-        // Paddler: a kneeling body, head, and a paddle reaching into the water on one side.
-        m.Box(new Vector3(0, 0.75f, -1.2f), new Vector3(0.45f, 0.55f, 0.35f), hide).Box(new Vector3(0, 1.15f, -1.2f), new Vector3(0.24f, 0.26f, 0.24f), skin);
-        m.Beam(new Vector3(0.25f, 1.1f, -1.0f), new Vector3(0.75f, -0.1f, -1.7f), 0.05f, log.Darkened(0.2f));
+        // A round log hull tapering to bow and stern, hollowed out (a darker inner floor).
+        m.Cylinder(new Vector3(0, 0.3f, -1.6f), new Vector3(0, 0.3f, 1.6f), 0.45f, 0.45f, 12, log, inside);
+        m.Cylinder(new Vector3(0, 0.3f, 1.6f), new Vector3(0, 0.38f, 2.6f), 0.45f, 0.12f, 12, log);
+        m.Cylinder(new Vector3(0, 0.3f, -1.6f), new Vector3(0, 0.36f, -2.5f), 0.45f, 0.15f, 12, log);
+        m.Box(new Vector3(0, 0.7f, 0), new Vector3(0.62f, 0.04f, 3.3f), inside.Darkened(0.25f));
+        // Paddler: kneeling body, head with hair, arms reaching to a paddle dipped on one side.
+        m.Cylinder(new Vector3(0, 0.7f, -1.2f), new Vector3(0, 1.25f, -1.15f), 0.22f, 0.17f, 8, hide);
+        m.Cylinder(new Vector3(0, 1.25f, -1.15f), new Vector3(0, 1.5f, -1.12f), 0.12f, 0.11f, 8, skin, new Color(0.2f, 0.14f, 0.1f));
+        m.Cylinder(new Vector3(0.15f, 1.15f, -1.1f), new Vector3(0.42f, 1.0f, -0.95f), 0.05f, 0.045f, 5, skin);
+        m.Cylinder(new Vector3(-0.15f, 1.15f, -1.1f), new Vector3(0.3f, 0.75f, -1.25f), 0.05f, 0.045f, 5, skin);
+        m.Cylinder(new Vector3(0.45f, 1.25f, -0.95f), new Vector3(0.7f, -0.05f, -1.55f), 0.03f, 0.03f, 5, log.Darkened(0.2f));
+        m.Box(new Vector3(0.72f, -0.05f, -1.6f), new Vector3(0.04f, 0.5f, 0.18f), log.Darkened(0.2f), 0.2f);
         // A small catch in the bow.
         m.Box(new Vector3(0, 0.58f, 1.3f), new Vector3(0.4f, 0.15f, 0.7f), new Color(0.6f, 0.62f, 0.6f));
         return m.Build();
@@ -1290,6 +1297,27 @@ public sealed class MeshKit
     /// A building site for a 2x2-tile (8 m) plot: corner stakes with a marking line, scaffold poles, a timber stack
     /// and a stone pile. Larger plots scale it uniformly.
     /// </summary>
+    /// <summary>A New Stone Age building site: short stakes at the corners, round logs, thatch bundles and a heap of daub.</summary>
+    public static ArrayMesh EarlySite()
+    {
+        var m = new MeshKit();
+        Color stake = new(0.5f, 0.37f, 0.23f), bark = new(0.42f, 0.3f, 0.19f), thatch = new(0.8f, 0.66f, 0.36f), daub = new(0.56f, 0.44f, 0.32f);
+        foreach (Vector3 c in new Vector3[] { new(-3.1f, 0, -3.1f), new(3.1f, 0, -3.1f), new(3.1f, 0, 3.1f), new(-3.1f, 0, 3.1f) })
+            m.Cylinder(c, c + Vector3.Up * 1.1f, 0.07f, 0.05f, 6, stake);
+        for (int i = 0; i < 5; i++)
+        {
+            var at = new Vector3(3.9f, 0.14f + (i / 3) * 0.24f, -1.0f + (i % 3) * 0.3f + (i / 3) * 0.15f);
+            m.Cylinder(at + Vector3.Forward * 1.3f, at + Vector3.Back * 1.3f, 0.13f, 0.12f, 8, bark, new Color(0.78f, 0.62f, 0.4f));
+        }
+        for (int i = 0; i < 4; i++)
+        {
+            var at = new Vector3(-3.8f + (i % 2) * 0.5f, 0.18f + (i / 2) * 0.3f, 1.0f + (i % 2) * 0.1f);
+            m.Cylinder(at + Vector3.Forward * 0.7f, at + Vector3.Back * 0.7f, 0.18f, 0.15f, 8, thatch.Darkened(i % 2 * 0.08f));
+        }
+        m.Prism(new Vector3(-3.6f, 0, -1.5f), 0.8f, 0.3f, 0.45f, 9, daub).Prism(new Vector3(-3.6f, 0.45f, -1.5f), 0.3f, 0.05f, 0.12f, 9, daub.Lightened(0.05f));
+        return m.Build();
+    }
+
     public static ArrayMesh Site()
     {
         var m = new MeshKit();

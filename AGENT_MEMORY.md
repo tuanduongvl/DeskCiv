@@ -2,6 +2,9 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 03:33 — Rounder dugouts, more of them, and Neolithic building sites (Fable #18 items 5 and 8)
+- Files: game/src/MeshKit.cs (Dugout: round 12-sided log hull tapering at bow and stern with a dark hollowed floor; paddler with body, head, two arms and a paddle with a blade dipped at the side; new EarlySite: short corner stakes, five round logs, four thatch bundles and a heap of daub), game/src/WorldView.cs (_earlySites used for building sites in eras 0–1, the scaffold-and-sawn-timber Site from era 2), game/src/Wildlife.cs (era-1 dugouts: 1 + fisher huts, from 2 to 4, instead of a fixed 2).
+- Verification: build OK; --preview-mesh=Dugout and EarlySite read correctly. Not yet seen in a game shot.
 ## 2026-11-29 03:06 — bakery_t0: a Neolithic bake house (Fable #18 item 1)
 - Sheet: ChatGPT isometric view then 2x2 ortho grid on chroma green, saved as assets-candidates/concepts/buildings/bakery-t0.png (round wattle-and-daub hut with reed thatch, lean-to over a clay dome oven, saddle quern, baskets, firewood).
 - Model: 	ools\make_building.ps1 -Sheet ...bakery-t0.png -Name bakery_t0 -Height 6: IoU 0.866, 7.5 x 6.0 x 7.2 m, texture coverage 0.64 (low-ish: the oven side texture is smeared). Run in the foreground with a RAM log; lowest free RAM 2.2 GB during the build (the 2 GB page file is still the limit).

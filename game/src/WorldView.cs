@@ -514,7 +514,7 @@ void fragment() {
     private StandardMaterial3D _vertexColors;
     private ShaderMaterial _fieldMaterial;
     private NoiseTexture2D _noiseTexture;
-    private MultiMesh _cairns, _waterHoles;
+    private MultiMesh _cairns, _waterHoles, _earlySites;
     private int _graveEra = -1;
     private MultiMesh _crops, _people, _cargo, _graves, _sites, _glow, _stumps, _hedges;
     private readonly MultiMesh[] _piles = new MultiMesh[4];
@@ -612,6 +612,7 @@ void fragment() {
         _graves = AddInstances(MeshKit.Grave(), vertexColors, false, 32);
         _cairns = AddInstances(MeshKit.Cairn(), vertexColors, false, 32);
         _sites = AddInstances(MeshKit.Site(), vertexColors, false, 8, true);
+        _earlySites = AddInstances(MeshKit.EarlySite(), vertexColors, false, 8, true);
         _rubble = AddInstances(MeshKit.Rubble(), vertexColors, false, 4, true);
         _trenches = AddInstances(MeshKit.Trench(), vertexColors, false, 8, true);
         if (MeshKit.Factory() is ArrayMesh factory)
@@ -1772,7 +1773,7 @@ void fragment() {
         var variantCounts = new int[_buildings.Length];
         var olderCounts = new int[_buildings.Length];
         float renovated = (s.Year - _renovationStart) / RenovationYears;
-        int crops = 0, glows = 0, sites = 0, rubble = 0, stooks = 0;
+        int crops = 0, glows = 0, sites = 0, rubble = 0, stooks = 0, earlySites = 0;
         Ensure(_rubble, 4);
         if (s.Wild) _sawWild = true;
         else if (_sawWild) { _sawWild = false; _wildEndedAt = s.Year; }
@@ -1876,7 +1877,10 @@ void fragment() {
             if (site)
             {
                 float plot = Rules.Footprint(b.Type) / 2f;
-                _sites.SetInstanceTransform(sites++, new Transform3D(new Basis(Vector3.Up, yaw).Scaled(new Vector3(plot, 1, plot)), new Vector3(b.X, y, b.Z)));
+                // Before the Bronze Age a site has stakes, round logs, thatch and daub; scaffolding and sawn timber come later.
+                var siteAt = new Transform3D(new Basis(Vector3.Up, yaw).Scaled(new Vector3(plot, 1, plot)), new Vector3(b.X, y, b.Z));
+                if (s.Era <= 1) { Ensure(_earlySites, earlySites + 1); _earlySites.SetInstanceTransform(earlySites++, siteAt); }
+                else _sites.SetInstanceTransform(sites++, siteAt);
                 // A house being rebuilt has the rubble of the old one heaped beside it.
                 if (b.Renewed && rubble < 4)
                 {
@@ -1899,6 +1903,7 @@ void fragment() {
         _stooks.VisibleInstanceCount = stooks;
         _glow.VisibleInstanceCount = glows;
         _sites.VisibleInstanceCount = sites;
+        _earlySites.VisibleInstanceCount = earlySites;
         _rubble.VisibleInstanceCount = rubble;
         for (int k = 0; k < _piles.Length; k++) _piles[k].VisibleInstanceCount = piles[k];
         UpdateHedges(s);
