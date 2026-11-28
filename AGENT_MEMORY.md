@@ -2,6 +2,11 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 03:06 — bakery_t0: a Neolithic bake house (Fable #18 item 1)
+- Sheet: ChatGPT isometric view then 2x2 ortho grid on chroma green, saved as assets-candidates/concepts/buildings/bakery-t0.png (round wattle-and-daub hut with reed thatch, lean-to over a clay dome oven, saddle quern, baskets, firewood).
+- Model: 	ools\make_building.ps1 -Sheet ...bakery-t0.png -Name bakery_t0 -Height 6: IoU 0.866, 7.5 x 6.0 x 7.2 m, texture coverage 0.64 (low-ish: the oven side texture is smeared). Run in the foreground with a RAM log; lowest free RAM 2.2 GB during the build (the 2 GB page file is still the limit).
+- Effect: era-1 bakeries no longer borrow the Bronze Age bakery_t1.
+- Verification: review render (4 views) and in game (seed 1000, year 70, --look=Bakery --distance=14) shows the round thatched bake house. Model files committed locally only (not public).
 ## 2026-11-29 02:33 — Fable review #18 (New Stone Age) and first fixes
 - Fable #18 ranked: 1 bakery borrows bakery_t1 (no bakery_t0); 2 roofed windlass well is anachronistic; 3 nobody uses the well; 4 herds have no folds or herders; 5 building sites look modern (tall scaffold, sawn timber); 6 stooks were box sticks; 7 no threshing; 8 dugout crude and fixed at two; 9 mill moving part is an Iron Age rotary quern; 10 no household dressing at huts. Anachronisms: straw hats and aprons in era 1, metal pick, rod for fishers, fallback meshes with steel axe/crates.
 - Done now: game/src/MeshKit.cs (new WaterHole: stone-lined pit with dark water, dipping pole on a forked stick with a jar, two clay jars; Stook: eight leaning tied sheaves with ears), game/src/WorldView.cs (era 1 draws the water hole at each store, the roofed well from era 2, fountains from era 4; straw hat/apron outfits swapped to the labourer through era 1; the pick is hidden in era 1).
