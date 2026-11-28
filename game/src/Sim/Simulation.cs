@@ -1087,10 +1087,28 @@ public sealed class Simulation
             washing = true;
             reach = 4000;
         }
+        // In every era before piped water, a woman with a free moment now and
+        // then fetches water from the well by her store (children are sent too) (drawn where WorldView puts it: the first open spot beside the store).
+        bool water = false;
+        if (!washing && !Wild && !Night && Era is >= 1 and <= 5 && (p.Female && p.Age >= 14 && p.Age < 60 || p.Age is >= 8 and < 14) && p.Home >= 0
+            && p.Role is not (Role.Porter or Role.Builder) && Tick >= GatherUntil && Cosmetic.F() < 0.3f
+            && NearestStore(p.X, p.Z) is Building well)
+            foreach ((float lx, float lz) in new[] { (7.6f, 4.6f), (-7.6f, 4.6f), (7.6f, -4.6f), (-7.6f, -4.6f), (0f, 9f), (9f, 0f), (-9f, 0f), (0f, -9f) })
+            {
+                float c = MathF.Cos(well.Rotation), sn = MathF.Sin(well.Rotation);
+                float hx = well.X + lx * c + lz * sn, hz = well.Z - lx * sn + lz * c;
+                if (Tiles[TileAt(hx, hz)] != TileKind.Free) continue;
+                // Stand at the near edge of the water hole, facing it.
+                float ox = well.X - hx, oz = well.Z - hz, ol = MathF.Max(0.1f, MathF.Sqrt(ox * ox + oz * oz));
+                (cx, cz, radius) = (hx + ox / ol * 1.4f, hz + oz / ol * 1.4f, 0.2f);
+                water = true;
+                reach = 4000;
+                break;
+            }
         if (summerBank) reach = 4000;
         float x = cx + Cosmetic.R(-radius, radius), z = cz + Cosmetic.R(-radius, radius);
         // At the bank she kneels on the spot itself, not a step towards the water.
-        if ((washing || summerBank || camping) && !Map.Walkable(x, z)) (x, z) = (cx, cz);
+        if ((washing || summerBank || camping || water) && !Map.Walkable(x, z)) (x, z) = (cx, cz);
         // Nobody stands in the camp fire: a spot inside the hearth ring moves out to its edge.
         if (Wild && Dist2(x, z, CampX, CampZ) < 2.2f * 2.2f)
         {
@@ -1101,7 +1119,7 @@ public sealed class Simulation
         p.Act = Act.Wander;
         p.Timer = Cosmetic.R(3, 11);
         // A washer stays at the bank a good while once she gets there (the timer only runs on arrival).
-        if (washing || camping) p.Timer *= 4f;
+        if (washing || camping || water) p.Timer *= 4f;
         // An old villager already on the doorstep stays put rather than shuffling about.
         bool settled = doorstep && cx == DoorPoint(Buildings[p.Home]).X && Dist2(p.X, p.Z, cx, cz) < 1.2f * 1.2f;
         if (Map.Walkable(x, z) && !settled)
@@ -1109,6 +1127,7 @@ public sealed class Simulation
             GoTo(p, x, z, reach);
             // Both kneel once there (drawn with the gathering pose): at the wash place, or at the hides and the shore.
             if (washing || camping) p.Phase = WashPhase;
+            if (water) p.Phase = WaterPhase;
         }
     }
 
@@ -3014,7 +3033,7 @@ public sealed class Simulation
 
     private const int MainsPhase = 8;
     /// <summary>Phase of a wandering villager who is washing clothes at the river (see Wander).</summary>
-    public const int WashPhase = 9;
+    public const int WashPhase = 9, WaterPhase = 10;
 
     /// <summary>The last dry ground on the way from a house straight to the river, if the river is within 70 m.</summary>
     private (float X, float Z)? WashingSpot(Building home)

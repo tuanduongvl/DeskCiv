@@ -2,6 +2,10 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 05:33 — Villagers fetch water at the well (Fable #18 item 3)
+- Files: game/src/Sim/Simulation.cs (WaterPhase = 10; Wander, eras 1–5, by day, outside gatherings, Cosmetic RNG 30%: women 14–59 and children 8–13 with a home (not porters or builders) walk to the near edge of their store's water hole or well, found with the same first-free-spot rule WorldView uses, kneel there and stay four times longer), game/src/SimHost.cs (WaterPhase kneels with the Gather clip; thought 💧 = code 21), game/src/WorldView.cs (emoji 21 = 💧).
+- Tuning: women alone at 15% gave no fetchers at all over 10 minutes of year 65 (few women wander; most work), so children were added and the chance raised: about 1.4 fetchers at a time on average.
+- Verification: SimTests ALL PASSED (8 seeds, 136 s). A 110 s recording at seed 1000 year 65 (--look=Storehouse --distance=14) shows a villager kneeling at the water hole with a 💧 cloud in several frames.
 ## 2026-11-29 04:59 — Yard corners at lived-in houses (Fable #18 item 10)
 - Files: game/src/MeshKit.cs (new HutYard: two clay storage jars, a basket of grain, a chopping log with a split-wood pile, a small hide drying rack), game/src/WorldView.cs (_hutYards: eras 1–3, for built huts with occupants; placed beside the door, else along either side wall, only on a Free tile; logs the count when it changes).
 - Verification: build OK; seed 1000, year 65, --view=200,165,24: jars, baskets and logs beside the houses; log "4 house yards" (many door sides face roads or neighbours, so only some houses get one).

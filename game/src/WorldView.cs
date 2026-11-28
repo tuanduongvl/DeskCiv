@@ -2199,7 +2199,7 @@ void fragment() {
     private static readonly string[] ThoughtEmoji =
     {
         "", "🍖", "🦌", "🫐", "🐚", "⛏️", "🔨", "🍲", "🏭", "🧺",
-        "😄", "🌾", "🍇", "🪓", "🪨", "🐟", "🌾", "🍞", "🍷", "⚒️", "🧥",
+        "😄", "🌾", "🍇", "🪓", "🪨", "🐟", "🌾", "🍞", "🍷", "⚒️", "🧥", "💧",
     };
     private const int ThoughtSlots = 12;
     private const float ThoughtRange = 75f;

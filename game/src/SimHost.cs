@@ -327,6 +327,7 @@ public sealed class SimHost
             // In the wild years the kneelers are children at the shore and elders working hides into clothing.
             case Act.Wander when p.Phase == Simulation.WashPhase && _sim.Wild: return p.Age < 14 ? (byte)4 : (byte)20;
             case Act.Wander when p.Phase == Simulation.WashPhase: return 9;
+            case Act.Wander when p.Phase == Simulation.WaterPhase: return 21;
             case Act.Wander when p.Age < 14: return 10;
             case Act.Work when p.Job >= 0:
                 return _sim.Buildings[p.Job].Type switch
@@ -346,7 +347,7 @@ public sealed class SimHost
         // With no roads drawn in the Old Stone Age, track makers clear the ground by hand rather than hoe it.
         if (p.Act == Act.Road) return _sim.Era == 0 ? Clip.Gather : Clip.Hoe;
         // Kneeling at the bank only once there; anyone who could not reach the water just stands.
-        if (p.Act == Act.Wander && p.Phase == Simulation.WashPhase && (p.X - p.TX) * (p.X - p.TX) + (p.Z - p.TZ) * (p.Z - p.TZ) < 1f) return Clip.Gather;
+        if (p.Act == Act.Wander && p.Phase is Simulation.WashPhase or Simulation.WaterPhase && (p.X - p.TX) * (p.X - p.TX) + (p.Z - p.TZ) * (p.Z - p.TZ) < 1f) return Clip.Gather;
         // By night the band squats round its fire rather than standing about.
         if (_sim.Wild && _sim.Night && p.Act == Act.Wander && (p.X - _sim.CampX) * (p.X - _sim.CampX) + (p.Z - _sim.CampZ) * (p.Z - _sim.CampZ) < 7f * 7f) return Clip.Gather;
         // Bare-handed foraging: hunters wait, then throw; diggers claw at the cave; the rest pick and gather.
