@@ -347,6 +347,8 @@ public sealed class SimHost
         if (p.Act == Act.Road) return _sim.Era == 0 ? Clip.Gather : Clip.Hoe;
         // Kneeling at the bank only once there; anyone who could not reach the water just stands.
         if (p.Act == Act.Wander && p.Phase == Simulation.WashPhase && (p.X - p.TX) * (p.X - p.TX) + (p.Z - p.TZ) * (p.Z - p.TZ) < 1f) return Clip.Gather;
+        // By night the band squats round its fire rather than standing about.
+        if (_sim.Wild && _sim.Night && p.Act == Act.Wander && (p.X - _sim.CampX) * (p.X - _sim.CampX) + (p.Z - _sim.CampZ) * (p.Z - _sim.CampZ) < 7f * 7f) return Clip.Gather;
         // Bare-handed foraging: hunters wait, then throw; diggers claw at the cave; the rest pick and gather.
         if (p.Act == Act.Forage)
             return p.Phase != 1 ? Clip.Idle : p.A switch

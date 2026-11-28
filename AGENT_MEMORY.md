@@ -2,6 +2,10 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-28 22:35 — The wild band squats round its fire at night (Fable #17 item 2, partly)
+- Files: game/src/SimHost.cs (ClipOf: in the wild years at night, anyone standing about (Wander) within 7 m of the camp fire is drawn with the Gather crouch instead of standing).
+- Why not a real sit or sleep pose: there is no Sit/Lie clip; adding one means re-baking the character animations. Sleepers in the cave stay hidden (Indoors).
+- Verification: build OK; shot at seed 1000, year 2, 22:00, --view=110,176,12 --azimuth=180 shows a child crouched by the fire while walkers stand; the spit, hide frame, bones and embers read well by firelight.
 ## 2026-11-28 22:08 — Camp dressing round the hearth (Fable #17 item 9)
 - Files: game/src/MeshKit.cs (Hearth adds a roasting spit on forked sticks with a haunch over the fire, a hide laced into a pole frame, a heap of bones and a bed of skins).
 - Verification: build OK; shot at seed 1000, year 2, 11:00, --view=110,176,13 --azimuth=180 shows the spit with meat, the hide frame and the bones (the skin bed is out of frame). Also checked: seed 5555 run without nights (as the game fast-forwards) places its quay through the older passes, at tile 160,73; the new quayside pass is only needed under the test's day/night pattern and was not seen on screen.
