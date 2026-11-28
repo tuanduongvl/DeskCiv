@@ -1627,6 +1627,8 @@ void fragment() {
             _wildlife.SetEra(era);
             (Color a, Color b, float dye) = era switch
             {
+                // New Stone Age: undyed wool and flax, greyish oatmeal and a darker natural brown.
+                1 => (new Color(0.66f, 0.6f, 0.5f), new Color(0.48f, 0.4f, 0.3f), 0.6f),
                 2 => (new Color(0.62f, 0.42f, 0.26f), new Color(0.68f, 0.58f, 0.4f), 0.45f),
                 3 => (new Color(0.74f, 0.68f, 0.56f), new Color(0.56f, 0.24f, 0.2f), 0.6f),
                 4 => (new Color(0.36f, 0.4f, 0.28f), new Color(0.5f, 0.24f, 0.2f), 0.65f),

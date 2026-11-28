@@ -2,6 +2,9 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 06:05 — New Stone Age clothes are undyed wool and flax (Fable #18 anachronism)
+- Files: game/src/WorldView.cs (UpdateEraLook: era 1 cloth tint = greyish oatmeal and natural brown at dye 0.6, instead of the stock textures' colours).
+- Verification: build OK; one villager seen at year 65 (--view=200,165,16) in a muted olive-brown tunic. Only one person in frame; a crowd view is still to check.
 ## 2026-11-29 05:38 — Update clip 33 published
 - Published publicly: https://youtu.be/btqL6eaUZ1s. Scenes: Neolithic bake house, water fetching at the water hole, wattle folds, saddle quern, house yards, village from above (seed 1000, years 65–70).
 - Frames checked: the quern scene is hidden by a roof and the fold scene shows only part of a fold (the recorder's lead time lands the camera differently from the test shots); the water hole and bake house scenes are clear. The description says so.
