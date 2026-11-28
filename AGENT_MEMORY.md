@@ -2,6 +2,10 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 01:52 — Crops look like grain, not little green arrows
+- Audit at seed 1000, year 65 (--look=Field/Mill/Storehouse/Hut): houses, store and mill read well; the summer crop was rows of small green arrow shapes.
+- Files: game/src/MeshKit.cs (Crops: each of the 459 stalks is three narrow leaf blades splaying from the root plus a slim ear on the stem; colouring by growth is unchanged).
+- Verification: build OK; --look=Field --distance=10 at year 65.3 (summer, green leafy rows) and 65.55 (autumn, ripe golden ears). The crop is still fairly sparse between rows.
 ## 2026-11-29 01:23 — Farming-era carried loads redrawn
 - Previews (--preview-load) showed grain and flour as faceted gems, bread as three boxes on a board, grapes as a flat purple disc, wine as a cone and tools as bars on a board.
 - Files: game/src/MeshKit.cs (Load: Grain = a tied sheaf of 16 straw stalks with heavy ears; Flour = cloth sack tied at the neck; Bread = basket of three round loaves with a scored cross; Grapes = basket of three tapering grape bunches with vine leaves; Wine = clay jar with belly, neck, rim, two handles and a dark stopper; Tools = bundle of three wooden handles with iron axe, hoe and sickle heads, tied).

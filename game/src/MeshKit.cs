@@ -1058,8 +1058,15 @@ public sealed class MeshKit
             float a = (i * 7 + k * 13 + s * 5) * 1.37f;
             float x = -8 + i * 2 + MathF.Cos(a) * 0.3f, z = -8 + k + MathF.Sin(a) * 0.3f;
             float h = 0.5f + MathF.Sin(a * 2.3f) * 0.1f;
-            m.Prism(new Vector3(x, 0, z), 0.055f, 0.022f, h, 3, Colors.White);
-            m.Prism(new Vector3(x, h - 0.04f, z), 0.075f, 0.018f, 0.22f, 4, new Color(1.08f, 1.03f, 0.82f));
+            // Three narrow leaf blades splaying from the root, and a slim ear on the stem (tinted by growth).
+            for (int b = 0; b < 3; b++)
+            {
+                float ba = a * 3.1f + b * 2.1f;
+                Vector3 dir = new(MathF.Cos(ba), 0, MathF.Sin(ba)), side = new(-dir.Z, 0, dir.X);
+                Vector3 root = new(x, 0, z);
+                m.Face(root + Vector3.Down, root - side * 0.025f, root + side * 0.025f, root + dir * 0.18f + Vector3.Up * h * (0.75f + b * 0.1f), Colors.White);
+            }
+            m.Cylinder(new Vector3(x, h * 0.6f, z), new Vector3(x, h + 0.2f, z), 0.04f, 0.012f, 4, new Color(1.08f, 1.03f, 0.82f));
         }
         return m.Build();
     }
