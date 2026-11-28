@@ -514,6 +514,8 @@ void fragment() {
     private StandardMaterial3D _vertexColors;
     private ShaderMaterial _fieldMaterial;
     private NoiseTexture2D _noiseTexture;
+    private MultiMesh _cairns;
+    private int _graveEra = -1;
     private MultiMesh _crops, _people, _cargo, _graves, _sites, _glow, _stumps, _hedges;
     private readonly MultiMesh[] _piles = new MultiMesh[4];
     private MultiMesh _rubble, _churches, _quays, _trenches, _factories, _stations;
@@ -608,6 +610,7 @@ void fragment() {
         for (int i = 0; i < _moving.Length; i++) ApplyMovingPart(i);
         _crops = AddInstances(MeshKit.Crops(), vertexColors, true, 32);
         _graves = AddInstances(MeshKit.Grave(), vertexColors, false, 32);
+        _cairns = AddInstances(MeshKit.Cairn(), vertexColors, false, 32);
         _sites = AddInstances(MeshKit.Site(), vertexColors, false, 8, true);
         _rubble = AddInstances(MeshKit.Rubble(), vertexColors, false, 4, true);
         _trenches = AddInstances(MeshKit.Trench(), vertexColors, false, 8, true);
@@ -1362,7 +1365,7 @@ void fragment() {
         }
         if (s.TreeVersion != _treeVersion) UpdateTrees(s);
         // The list stays full once the oldest stones are cleared, so also watch its newest entry and new buildings.
-        if (s.Graves.Length != _graveCount || s.Buildings.Length != _graveBuildings || (s.Graves.Length > 0 && s.Graves[^1] != _lastGrave)) UpdateGraves(s);
+        if (s.Graves.Length != _graveCount || s.Buildings.Length != _graveBuildings || s.Era != _graveEra || (s.Graves.Length > 0 && s.Graves[^1] != _lastGrave)) UpdateGraves(s);
         Buffer.BlockCopy(s.Wear, 0, _wearBytes, 0, _wearBytes.Length);
         _wearTexture.Update(Image.CreateFromData(Simulation.WearNx, Simulation.WearNz, false, Image.Format.L8, _wearBytes));
     }
@@ -2074,15 +2077,20 @@ void fragment() {
         _graveBuildings = s.Buildings.Length;
         if (_graveCount > 0) _lastGrave = s.Graves[^1];
         Ensure(_graves, _graveCount);
+        Ensure(_cairns, _graveCount);
+        // Before the Iron Age the dead lie under cairns; headstones come later.
+        _graveEra = s.Era;
+        MultiMesh drawn = s.Era <= 2 ? _cairns : _graves;
+        (s.Era <= 2 ? _graves : _cairns).VisibleInstanceCount = 0;
         for (int i = 0; i < _graveCount; i++)
         {
             (float x, float z) = s.Graves[i];
             // A stone the town has since built over is hidden.
             byte tile = s.Tiles[Simulation.TileAt(x, z)];
             float scale = tile is TileKind.Building or TileKind.Road or TileKind.Field || InsideChurch(x, z) ? 0f : 1f;
-            _graves.SetInstanceTransform(i, new Transform3D(new Basis(Vector3.Up, i * 0.7f).Scaled(Vector3.One * scale), new Vector3(x, _map.Height(x, z), z)));
+            drawn.SetInstanceTransform(i, new Transform3D(new Basis(Vector3.Up, i * 0.7f).Scaled(Vector3.One * scale), new Vector3(x, _map.Height(x, z), z)));
         }
-        _graves.VisibleInstanceCount = _graveCount;
+        drawn.VisibleInstanceCount = _graveCount;
     }
 
     public void SetNightGlow(float amount)

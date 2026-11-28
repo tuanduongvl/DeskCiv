@@ -705,8 +705,14 @@ public sealed class MeshKit
                 foreach (int side in new[] { -1, 1 }) m.Box(new Vector3(side * 1.4f, 6.7f, -1.4f), new Vector3(0.22f, 0.7f, 0.22f), Timber);
                 break;
             case BType.Field:
-                m.Box(new Vector3(0, 0.05f, 0), new Vector3(18.6f, 0.12f, 18.6f), new Color(0.38f, 0.28f, 0.18f));
-                for (int i = 0; i < 9; i++) m.Box(new Vector3(-8 + i * 2, 0.15f, 0), new Vector3(0.75f, 0.16f, 17.4f), new Color(0.46f, 0.34f, 0.22f));
+                // A grassy headland round the edge (takes the season's tint), dark furrow bottoms, and nine rounded ridges.
+                m.Box(new Vector3(0, 0.0f, 0), new Vector3(19.4f, 0.1f, 19.4f), new Color(0.34f, 0.46f, 0.22f));
+                m.Box(new Vector3(0, 0.06f, 0), new Vector3(18.2f, 0.1f, 17.8f), new Color(0.32f, 0.23f, 0.15f));
+                for (int i = 0; i < 9; i++)
+                {
+                    Color soil = new Color(0.46f, 0.34f, 0.22f).Lightened((i * 5 % 3) * 0.03f);
+                    m.Gable(new Vector3(-8 + i * 2, 0.1f, 0), 1.55f, 17.2f, 0.26f, soil);
+                }
                 break;
         }
         return m.Build();
@@ -1208,6 +1214,22 @@ public sealed class MeshKit
         m.Prism(Vector3.Up * 0.42f, 0.27f, 0.25f, 0.02f, 9, new Color(0.74f, 0.6f, 0.4f));
         foreach (float a in new[] { 0.4f, 2.5f, 4.4f })
             m.Prism(new Vector3(MathF.Cos(a) * 0.3f, 0, MathF.Sin(a) * 0.3f), 0.1f, 0.03f, 0.14f, 5, new Color(0.33f, 0.24f, 0.16f));
+        return m.Build();
+    }
+
+    /// <summary>A prehistoric grave: a low turf mound heaped with field stones and one upright slab.</summary>
+    public static ArrayMesh Cairn()
+    {
+        var m = new MeshKit();
+        m.Prism(Vector3.Down * 0.05f, 1.0f, 0.55f, 0.35f, 9, new Color(0.36f, 0.42f, 0.24f));
+        for (int i = 0; i < 9; i++)
+        {
+            float a = i * 2.399963f, r = 0.5f * MathF.Sqrt((i + 0.5f) / 9f);
+            var at = new Vector3(MathF.Cos(a) * r, 0.25f + (0.5f - r) * 0.4f, MathF.Sin(a) * r * 0.8f);
+            Color c = Rock.Darkened(i % 3 * 0.08f);
+            m.Prism(at, 0.16f, 0.07f, 0.14f, 6, c);
+        }
+        m.Box(new Vector3(0, 0.6f, -0.45f), new Vector3(0.36f, 0.75f, 0.12f), Rock.Darkened(0.12f), 0.15f);
         return m.Build();
     }
 

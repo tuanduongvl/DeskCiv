@@ -2,6 +2,10 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 00:53 — New Stone Age: furrowed fields, burial cairns instead of headstones
+- Audit at seed 1000, year 60 (default view, --look=Hut, Field, Storehouse): fields were a flat striped slab with hard edges; graves were grey rectangular headstones (anachronistic before the Iron Age).
+- Files: game/src/MeshKit.cs (field: grassy headland border (season-tinted by the field shader), dark furrow bottoms and nine rounded soil ridges built with Gable; new Cairn: a turf mound heaped with nine field stones and one upright slab), game/src/WorldView.cs (_cairns: graves are drawn as cairns in eras 0–2 and as headstones from era 3; graves are redrawn when the era changes).
+- Verification: build OK; year-60 shots show cairns in the burial ground and furrowed fields with sprouts. The field still reads somewhat as a plate on the ground.
 ## 2026-11-29 00:28 — Thought clouds are hidden behind trees and roofs
 - Files: game/src/WorldView.cs (thought cloud sprite and emoji label are depth-tested; both are transparent and do not write depth, so the emoji still draws over its own cloud).
 - Verification: year-3 default view (seed 1000, 1280x720): the two clouds behind a pine that showed through it are now hidden; the open-ground cloud still shows its emoji.
