@@ -1412,6 +1412,92 @@ void fragment() {
         _terrain.SetShaderParameter("street_style", s.Era >= 6 ? 2f : s.Era >= 5 ? 1f : 0f);
         UpdateStreetLamps(s);
         UpdateWaterSupply(s);
+        UpdateChannels(s);
+    }
+
+    private MultiMesh _channels;
+    private int _lastChannelSegments = -1;
+    private const int MaxChannelSegments = 1200;
+
+    /// <summary>Open water (river, sea): below the water line and not land the village walks on (drained polders are walkable).</summary>
+    private bool OpenWater(WorldSnapshot s, float x, float z)
+    {
+        if (MathF.Abs(x) > WorldMap.SizeX / 2 - 4 || MathF.Abs(z) > WorldMap.SizeZ / 2 - 4) return false;
+        return _map.Height(x, z) < WorldMap.WaterLevel + 0.02f && !_map.Walkable(x, z);
+    }
+
+    /// <summary>The nearest open-water point to (x, z) in 32 directions, within <paramref name="reach"/> m, or null.</summary>
+    private Vector2? NearestWater(WorldSnapshot s, float x, float z, float reach)
+    {
+        Vector2? best = null;
+        float bestD = float.MaxValue;
+        for (int k = 0; k < 32; k++)
+        {
+            float a = k * MathF.Tau / 32, dx = MathF.Cos(a), dz = MathF.Sin(a);
+            for (float d = 1; d <= Math.Min(reach, bestD); d += 1.5f)
+                if (OpenWater(s, x + dx * d, z + dz * d)) { if (d < bestD) (bestD, best) = (d, new Vector2(x + dx * d, z + dz * d)); break; }
+        }
+        return best;
+    }
+
+    /// <summary>
+    /// Dug channels: a mill race from open water to every water wheel that stands back from the bank, and from the
+    /// Bronze Age irrigation ditches from the water to the fields near it, running along each field's edge.
+    /// Segments are not drawn over buildings or roads (the water passes under them in a culvert).
+    /// </summary>
+    private void UpdateChannels(WorldSnapshot s)
+    {
+        if (_channels == null)
+        {
+            _channels = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = MeshKit.ChannelSegment(), InstanceCount = MaxChannelSegments, VisibleInstanceCount = 0 };
+            AddChild(new MultiMeshInstance3D { Multimesh = _channels, MaterialOverride = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 0.4f }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        }
+        int n = 0, races = 0, ditches = 0, skipped = 0;
+        void Dig(Vector2 from, Vector2 to, Vector2? keep = null)
+        {
+            Vector2 d = to - from;
+            float length = d.Length();
+            if (length < 1f) return;
+            float yaw = MathF.Atan2(d.X, d.Y);
+            for (float t = 1f; t < length && n < MaxChannelSegments; t += 2f)
+            {
+                Vector2 p = from + d / length * t;
+                byte tile = s.Tiles.Length > 0 ? s.Tiles[Simulation.TileAt(p.X, p.Y)] : TileKind.Free;
+                // The race runs right up to its wheel, through the mill's own plot.
+                bool own = keep is Vector2 k && (p - k).Length() < 7f;
+                if ((!own && tile is TileKind.Building or TileKind.Road or TileKind.PlannedRoad or TileKind.Rail) || OpenWater(s, p.X, p.Y)) { skipped++; continue; }
+                // Tilt each length to the slope along its course, so it lies on the bank instead of half buried.
+                Vector2 dir = d / length;
+                float h0 = _map.Height(p.X - dir.X, p.Y - dir.Y), h1 = _map.Height(p.X + dir.X, p.Y + dir.Y);
+                var basis = new Basis(Vector3.Up, yaw) * new Basis(Vector3.Right, -MathF.Atan2(h1 - h0, 2f));
+                _channels.SetInstanceTransform(n++, new Transform3D(basis, new Vector3(p.X, (h0 + h1) / 2 + 0.04f, p.Y)));
+            }
+        }
+        foreach (BuildingView b in s.Buildings)
+        {
+            if (!b.Built) continue;
+            if (b.Type == BType.Watermill)
+            {
+                // The wheel turns 4.55 m out from the water-side gable; feed it from the nearest open water.
+                var wheel = new Vector2(b.X, b.Z) + new Vector2(MathF.Sin(b.Rotation), MathF.Cos(b.Rotation)) * -4.55f;
+                if (!OpenWater(s, wheel.X, wheel.Y) && NearestWater(s, wheel.X, wheel.Y, 160f) is Vector2 w) { Dig(w, wheel + (w - wheel).Normalized() * 2.5f, wheel); races++; }
+            }
+            else if (b.Type == BType.Field && s.Era >= 2)
+            {
+                // A ditch from the nearest water to the field's nearest corner, then along that edge of the field.
+                if (NearestWater(s, b.X, b.Z, 70f) is not Vector2 w) continue;
+                ditches++;
+                var centre = new Vector2(b.X, b.Z);
+                Vector2 toWater = (w - centre).Normalized();
+                Vector2 side = new(-toWater.Y, toWater.X);
+                Vector2 edge = centre + toWater * 10.2f;
+                Dig(w, edge);
+                Dig(edge - side * 9.5f, edge + side * 9.5f);
+            }
+        }
+        _channels.VisibleInstanceCount = n;
+        if (n != _lastChannelSegments) GD.Print($"DeskCiv: channels: {races} mill races, {ditches} field ditches, {n} segments, {skipped} skipped");
+        _lastChannelSegments = n;
     }
 
     /// <summary>From the Industrial era a lamp stands at the edge of every few road tiles, beside the verge.</summary>

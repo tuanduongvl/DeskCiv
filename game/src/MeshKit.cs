@@ -718,6 +718,24 @@ public sealed class MeshKit
         return m.Build();
     }
 
+    /// <summary>A copy of a model moved so the middle of its bounding box sits at the origin (its spin centre).</summary>
+    private static ArrayMesh Centred(ArrayMesh mesh)
+    {
+        Aabb box = mesh.GetAabb();
+        Vector3 centre = box.Position + box.Size / 2;
+        var copy = new ArrayMesh();
+        for (int s = 0; s < mesh.GetSurfaceCount(); s++)
+        {
+            var arrays = mesh.SurfaceGetArrays(s);
+            var vertices = (Vector3[])arrays[(int)Mesh.ArrayType.Vertex];
+            for (int i = 0; i < vertices.Length; i++) vertices[i] -= centre;
+            arrays[(int)Mesh.ArrayType.Vertex] = vertices;
+            copy.AddSurfaceFromArrays(mesh.SurfaceGetPrimitiveType(s), arrays);
+            copy.SurfaceSetMaterial(s, mesh.SurfaceGetMaterial(s));
+        }
+        return copy;
+    }
+
     /// <summary>Before the Iron Age a mill grinds on a saddle quern; the rotary quern comes later. Set by the renderer.</summary>
     public static bool EarlyQuern;
 
@@ -750,7 +768,9 @@ public sealed class MeshKit
                 return new MovingPart(LoadKit("rotor_windmill") ?? m.Build(), new Vector3(3.4f, 8.95f, 0), Basis.Identity, 1.1f, 0, 0);
             case BType.Watermill when LoadModel("watermill_wheel") is ArrayMesh wheel && LoadModel("watermill_body") != null:
                 // The realistic body's axle leaves the water-side gable 3.1 m up; the wheel turns on that axle.
-                return new MovingPart(wheel, new Vector3(0, 3.1f, -4.55f), Basis.Identity, -0.7f, 0, 0);
+                // The generated wheel stands on the ground (y = 0 to 6), so it is moved to centre on its hub first,
+                // or it would orbit its bottom edge instead of turning about the axle.
+                return new MovingPart(Centred(wheel), new Vector3(0, 3.1f, -4.55f), Basis.Identity, -0.7f, 0, 0);
             case BType.Watermill:
                 for (int i = 0; i < 12; i++)
                 {
@@ -1639,6 +1659,18 @@ public sealed class MeshKit
         foreach (float x in new[] { -1.4f, -0.4f }) m.Cylinder(new Vector3(x, 0, 1.6f), new Vector3(x, 1.2f, 1.6f), 0.035f, 0.03f, 5, wood);
         m.Cylinder(new Vector3(-1.45f, 1.15f, 1.6f), new Vector3(-0.35f, 1.15f, 1.6f), 0.025f, 0.025f, 5, wood);
         m.Box(new Vector3(-0.9f, 0.85f, 1.6f), new Vector3(0.7f, 0.55f, 0.02f), new Color(0.6f, 0.47f, 0.33f));
+        return m.Build();
+    }
+
+    /// <summary>A 2 m length of dug channel along local +Z: earth banks either side of a water strip (1.3 m of water).</summary>
+    public static ArrayMesh ChannelSegment()
+    {
+        var m = new MeshKit();
+        // Low turf-and-earth lips, so the water strip between them shows from a low camera too.
+        Color earth = new(0.44f, 0.36f, 0.24f), water = new(0.26f, 0.48f, 0.58f);
+        m.Box(new Vector3(0, 0.03f, 0), new Vector3(1.6f, 0.04f, 2.1f), water);
+        foreach (int s in new[] { -1, 1 })
+            m.Box(new Vector3(s * 1.0f, 0.05f, 0), new Vector3(0.4f, 0.08f, 2.1f), earth.Darkened((s + 1) * 0.04f));
         return m.Build();
     }
 
