@@ -325,6 +325,15 @@ void fragment() { ALBEDO = COLOR.rgb * texture(albedo, UV).rgb; }";
     private MultiMesh _foldMesh;
     private (float X, float Z)[] _foldSpots = Array.Empty<(float, float)>();
     private float _foldTimer;
+    private readonly System.Collections.Generic.List<(float X, float Z)> _shownFolds = new();
+
+    /// <summary>The shown fold whose ring (with a margin) contains the point, if any.</summary>
+    private (float, float)? FoldAt(float x, float z)
+    {
+        foreach ((float fx, float fz) in _shownFolds)
+            if ((x - fx) * (x - fx) + (z - fz) * (z - fz) < 6.5f * 6.5f) return (fx, fz);
+        return null;
+    }
 
     private void UpdateFolds(byte[] tiles)
     {
@@ -348,6 +357,9 @@ void fragment() { ALBEDO = COLOR.rgb * texture(albedo, UV).rgb; }";
                 _foldMesh.SetInstanceTransform(shown++, new Transform3D(new Basis(Vector3.Up, yaw), new Vector3(x, _map.Height(x, z) - 0.05f, z)));
             }
         _foldMesh.VisibleInstanceCount = shown;
+        _shownFolds.Clear();
+        if (_era is >= 1 and <= 3)
+            for (int k = 0; k < shown; k++) _shownFolds.Add((_foldMesh.GetInstanceTransform(k).Origin.X, _foldMesh.GetInstanceTransform(k).Origin.Z));
     }
 
     private void MoveHerdsForSeason()
@@ -555,7 +567,13 @@ void fragment() { ALBEDO = COLOR.rgb * texture(albedo, UV).rgb; }";
                     // At night the farm animals bunch up close round their resting place and stand longer between steps.
                     // Kept close at night, and through the winter.
                     bool folded = (_night || _season == 3) && Array.IndexOf(_herds, flock) is >= 0 and < 3;
-                    (float x, float z) = LandNear(a.HomeX, a.HomeZ, folded ? flock.Roam * 0.25f : flock.Roam);
+                    (float x, float z) = LandNear(a.HomeX, a.HomeZ, folded ? Math.Min(3.5f, flock.Roam * 0.25f) : flock.Roam);
+                    // Out of the fold by day: graze outside its fence rather than on top of it.
+                    if (!folded && FoldAt(x, z) is (float fx, float fz))
+                    {
+                        float ox = x - fx, oz = z - fz, ol = MathF.Max(0.1f, MathF.Sqrt(ox * ox + oz * oz));
+                        if (ol < 6.5f) (x, z) = (fx + ox / ol * 6.5f, fz + oz / ol * 6.5f);
+                    }
                     if (Open(tiles, x, z)) (a.TX, a.TZ) = (x, z);
                     a.Wait = R(3, 13) * (folded ? 3f : 1f);
                 }
@@ -805,6 +823,14 @@ void fragment() { ALBEDO = COLOR.rgb * texture(albedo, UV).rgb; }";
             // Boats keep to the channel, inside its width at this point.
             float lane = (10f + WorldMap.EstuaryWidth(b.X) * 0.8f) * b.HomeZ;
             float z = _map.RiverCenter(b.X) + lane;
+            // Keep clear of the trading ship while it lies at anchor (its hull is about 9 m long at 2.2 scale).
+            if (_trader.Mesh.VisibleInstanceCount > 0 && MathF.Abs(b.X - _trader.Agents[0].X) < 14f)
+            {
+                float tz = _map.RiverCenter(_trader.Agents[0].X) - 6, gap = z - tz;
+                // Ease aside as the boat draws level, so it veers rather than jumps.
+                float level = Mathf.SmoothStep(0f, 1f, (1f - MathF.Abs(b.X - _trader.Agents[0].X) / 14f) * 2f);
+                if (MathF.Abs(gap) < 9f) z = Mathf.Lerp(z, tz + (gap >= 0 ? 9f : -9f), level);
+            }
             b.Z = z;
             b.Yaw = heading;
             // Neolithic fishers go out in small boats, about half the size of the later fishing boats.

@@ -2,6 +2,9 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 10:00 — Herds keep to their side of the fold fence; fishing boats steer round the trader (Fable #19 items 4 and 10)
+- Files: game/src/Wildlife.cs (_shownFolds/FoldAt: by day a farm animal's new target inside 6.5 m of a shown fold is moved out to 6.5 m; folded (night, winter) targets stay within 3.5 m of the fold centre (ring is 5 m); fishing boats within 14 m of the anchored trading ship ease to at least 9 m from its lane, blended by distance so they veer instead of jumping).
+- Verification: build OK; seed 1000 year 65.02 spring --view=170,170,110: cattle graze outside the folds. Animals still cross the fence line when moving between inside (night) and outside (day). The boat-trader avoidance was not seen on screen (the trader visits rarely).
 ## 2026-11-29 09:31 — No trees in channels or wells; smoke from each model's chimney (Fable #19 items 6 and 9)
 - Files: game/src/WorldView.cs:
   - _clearCells (2 m cells): each channel segment clears 1.5 m round it and each well, water hole or fountain 2.5 m; UpdateTrees skips trees whose trunk falls in a cleared cell; trees are redrawn when the road update clears new cells.
