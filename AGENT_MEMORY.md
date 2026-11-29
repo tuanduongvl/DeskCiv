@@ -2,6 +2,9 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 08:25 — Update clip 34 published
+- Published publicly: https://youtu.be/CkCng-4jPDA (0:41). Scenes (seed 1000, year 150): the water wheel turning on its axle, the inland mill race, irrigation ditches along a field, the Iron Age village.
+- Frames checked: the wheel sits at the edge of the first scene; the inland race is hard to see between roofs; the ditch is clear. The description says so.
 ## 2026-11-29 08:21 — Fable review #19 (physical plausibility) and first fixes
 - Fable #19 (read-only) ranked: 1 buildings float or sink on slopes (no levelling; FindSite allows slope 0.34, relaxed bank sites 0.65); 2 lorries clip lamp posts (posts 1.75 m from the tile centre); 3 carts vanish/pop at night and spawn mid-street; 4 herds walk through the 5 m folds (daytime roam 13–16 m) and folds sit flat on slopes; 5 mill races run uphill and start on mud at low tide; 6 trees stand in channels, folds, yards, wells and stalls; 7 field ditch crossed hedges and cut corners diagonally; 8 threshing floor hidden under the standing crop; 9 smoke from fixed points regardless of the model; 10 fishing boats sail through the anchored trader; 11 lanterns float over dugouts and ox carts have headlamps; 12 train floats and rails step on slopes. Also: herds on roads, market stalls allowed on fields and roads.
 - Done now: game/src/WorldView.cs (street lamps 2.2 m from the tile centre, on the verge; threshing floor placed just outside the field on the first free side; field ditch snapped to the field side facing the water, 11.5 m out, running parallel to it), game/src/Wildlife.cs (dugout torch at 1.3 m and smaller; no cart lamps before the Middle Ages; folds only where the ground slope is under 0.12).
