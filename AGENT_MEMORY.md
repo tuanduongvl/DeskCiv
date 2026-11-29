@@ -2,6 +2,11 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 08:58 — Buildings sit on slopes properly: lowest corner plus a stone plinth (Fable #19 item 1)
+- Files: game/src/WorldView.cs (in UpdateBuildings, from era 1, for all buildings except fields, vineyards, quarries, dikes, tide gates, windmills and watermills: the model stands at its lowest footprint corner (80% of the plot); where the corners differ by more than 0.25 m a stone plinth fills the downhill gap, at most 1.2 m tall, the rest of the slope taken by digging the uphill side in; moving parts and props use the same height; logs plinth count and the tallest), game/src/MeshKit.cs (new Plinth: a unit block of dark coursed stone).
+- Before: every model stood level at its centre height, so on a 0.2 slope a 12 m building floated over 1 m on one side and sank on the other.
+- Tuning: plinths were first plot-sized; a windmill on a steep lot got a 4.7 m slab sticking out beside its narrow tower, so mills got no plinth and plinths shrank to 87.5% of the plot.
+- Verification: build OK; seed 1000 year 230: "102 plinths"; shots show houses on low stone footings on slopes and no slab beside the windmill. Display only.
 ## 2026-11-29 08:25 — Update clip 34 published
 - Published publicly: https://youtu.be/CkCng-4jPDA (0:41). Scenes (seed 1000, year 150): the water wheel turning on its axle, the inland mill race, irrigation ditches along a field, the Iron Age village.
 - Frames checked: the wheel sits at the edge of the first scene; the inland race is hard to see between roofs; the ditch is clear. The description says so.

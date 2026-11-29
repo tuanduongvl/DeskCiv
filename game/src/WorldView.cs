@@ -514,7 +514,11 @@ void fragment() {
     private StandardMaterial3D _vertexColors;
     private ShaderMaterial _fieldMaterial;
     private NoiseTexture2D _noiseTexture;
-    private MultiMesh _cairns, _waterHoles, _earlySites, _hutYards, _floors;
+    private MultiMesh _cairns, _waterHoles, _earlySites, _hutYards, _floors, _plinths;
+    private const int MaxPlinths = 256;
+    private int _lastPlinths = -1;
+    private float _tallestPlinth;
+    private string _tallestAt = "";
     private int _lastYards = -1;
     private int _graveEra = -1;
     private MultiMesh _crops, _people, _cargo, _graves, _sites, _glow, _stumps, _hedges;
@@ -616,6 +620,7 @@ void fragment() {
         _earlySites = AddInstances(MeshKit.EarlySite(), vertexColors, false, 8, true);
         _hutYards = AddInstances(MeshKit.HutYard(), vertexColors, false, 32, true);
         _floors = AddInstances(MeshKit.ThreshingFloor(), vertexColors, false, 8, true);
+        _plinths = AddInstances(MeshKit.Plinth(), vertexColors, false, 16, true);
         _rubble = AddInstances(MeshKit.Rubble(), vertexColors, false, 4, true);
         _trenches = AddInstances(MeshKit.Trench(), vertexColors, false, 8, true);
         if (MeshKit.Factory() is ArrayMesh factory)
@@ -1874,7 +1879,7 @@ void fragment() {
         var variantCounts = new int[_buildings.Length];
         var olderCounts = new int[_buildings.Length];
         float renovated = (s.Year - _renovationStart) / RenovationYears;
-        int crops = 0, glows = 0, sites = 0, rubble = 0, stooks = 0, earlySites = 0, yards = 0, floors = 0;
+        int crops = 0, glows = 0, sites = 0, rubble = 0, stooks = 0, earlySites = 0, yards = 0, floors = 0, plinths = 0;
         Ensure(_rubble, 4);
         if (s.Wild) _sawWild = true;
         else if (_sawWild) { _sawWild = false; _wildEndedAt = s.Year; }
@@ -1897,6 +1902,28 @@ void fragment() {
             float grow = b.Renewed ? 1.12f : 1f, lift = b.Renewed ? 1.22f : 1f;
             Basis basis = b.Type is BType.Field or BType.Vineyard ? GroundBasis(b.X, b.Z, yaw, rise) : new Basis(Vector3.Up, yaw).Scaled(new Vector3(grow, rise * lift, grow));
             if (b.Type == BType.Field) y += 0.22f;
+            // On a slope a building stands at its lowest corner (so nothing floats), on a stone plinth that fills the
+            // gap on the downhill side. Fields, vineyards, quarries, dikes and Old Stone Age tents follow the ground.
+            if (s.Era >= 1 && b.Type is not (BType.Field or BType.Vineyard or BType.Quarry or BType.Dike or BType.TideGate or BType.Windmill or BType.Watermill))
+            {
+                float half = Rules.Footprint(b.Type) * Rules.TileSize * 0.4f, low = y, high = y;
+                foreach ((float cx, float cz) in new[] { (-1f, -1f), (1f, -1f), (1f, 1f), (-1f, 1f) })
+                {
+                    float h = _map.Height(b.X + cx * half, b.Z + cz * half);
+                    low = Math.Min(low, h);
+                    high = Math.Max(high, h);
+                }
+                y = low;
+                if (high - low > 0.25f && plinths < MaxPlinths)
+                {
+                    Ensure(_plinths, plinths + 1);
+                    // At most 1.2 m of plinth; on a steeper lot the uphill side is dug into the slope instead.
+                    float top = Math.Min(high, low + 1.2f), drop = top - low + 0.1f;
+                    if (drop > _tallestPlinth) (_tallestPlinth, _tallestAt) = (drop, $"{b.Type} {b.X:F0},{b.Z:F0}");
+                    _plinths.SetInstanceTransform(plinths++, new Transform3D(new Basis(Vector3.Up, yaw).Scaled(new Vector3(half * 1.75f, drop, half * 1.75f)), new Vector3(b.X, low - 0.05f, b.Z)));
+                    y = top - 0.05f;
+                }
+            }
             var transform = new Transform3D(basis, new Vector3(b.X, y, b.Z));
             if (s.Wild && b.Type == BType.Storehouse) transform = new Transform3D(Basis.Identity.Scaled(Vector3.One * 0.0001f), transform.Origin);
             else if (b.Type == BType.Storehouse && s.Year - _wildEndedAt < StoreRiseYears)
@@ -2039,6 +2066,9 @@ void fragment() {
         _earlySites.VisibleInstanceCount = earlySites;
         _hutYards.VisibleInstanceCount = yards;
         _floors.VisibleInstanceCount = floors;
+        _plinths.VisibleInstanceCount = plinths;
+        if (plinths != _lastPlinths) { _lastPlinths = plinths; GD.Print($"DeskCiv: {plinths} plinths, tallest {_tallestPlinth:F2} m at {_tallestAt}"); }
+        _tallestPlinth = 0;
         if (yards != _lastYards) { _lastYards = yards; GD.Print($"DeskCiv: {yards} house yards"); }
         _rubble.VisibleInstanceCount = rubble;
         for (int k = 0; k < _piles.Length; k++) _piles[k].VisibleInstanceCount = piles[k];

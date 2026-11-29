@@ -1662,6 +1662,15 @@ public sealed class MeshKit
         return m.Build();
     }
 
+    /// <summary>A unit stone plinth (1 x 1 x 1, base at y = 0) of rough coursed stone, scaled per building to fill a slope.</summary>
+    public static ArrayMesh Plinth()
+    {
+        var m = new MeshKit();
+        m.Box(new Vector3(0, 0.5f, 0), new Vector3(1f, 1f, 1f), Rock.Darkened(0.12f));
+        for (int k = 0; k < 3; k++) m.Box(new Vector3(0, 0.25f + k * 0.3f, 0), new Vector3(1.01f, 0.03f, 1.01f), Rock.Darkened(0.3f));
+        return m.Build();
+    }
+
     /// <summary>A 2 m length of dug channel along local +Z: earth banks either side of a water strip (1.3 m of water).</summary>
     public static ArrayMesh ChannelSegment()
     {
