@@ -2,6 +2,10 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 10:57 — Water mills are built with their wheel in the water
+- Cause: FindBankSite stepped up to 12 tiles (48 m) inland from the bank in its relaxed pass; seed 1000's second watermill (year 126.9) had its wheel 34 m from any water, in the middle of the village.
+- Files: game/src/Sim/Simulation.cs (FindBankSite: a watermill may face any of the four directions (door opposite the wheel) and needs open water 4.55, 6.5 or 8.5 m beyond its wheel side; the chosen direction is returned; in the relaxed pass a watermill looks along the bank from 220 m upstream of the centre to the coast, because a town that has built up its own bank (seed 5555) otherwise found no site and never built one).
+- Verification: SimTests ALL PASSED (8 seeds, 137 s) after the widened search (before it: "full 5555: never built Watermill"). Seed 1000: watermills at 78,114 (wheel 2 m from water) and -26,106 (3 m). Shot at year 150 --view=78,108,26 --azimuth=60: the wheel dips into the river at the bank. Non-zero directions (rotated wheels) not checked on screen.
 ## 2026-11-29 10:20 — No dead-end channels: only whole, clear courses are dug (user feedback)
 - User: shots still showed channel stubs not connected to anything.
 - Cause: segments over buildings, roads and rail were skipped ("culverts"), so a route through the village left loose pieces and a field's edge ditch could stand alone when its feeder was skipped.

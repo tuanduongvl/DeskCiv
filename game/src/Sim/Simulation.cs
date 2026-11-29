@@ -2221,24 +2221,41 @@ public sealed class Simulation
             bool relaxed = attempt >= 48;
             float x = dikes is { Count: > 0 } && attempt < 32
                 ? dikes[Random.N(dikes.Count)].X + (Random.N(2) == 0 ? -1 : 1) * size * Rules.TileSize
-                : type == BType.TideGate ? Random.R(Math.Max(left, right - 120), right) : Random.R(left, right);
+                : type == BType.TideGate ? Random.R(Math.Max(left, right - 120), right)
+                // A water wheel needs the water's edge itself; in a town that has built up its own bank, look further along.
+                : type == BType.Watermill && relaxed ? Random.R(Math.Max(-WorldMap.SizeX / 2 + 30, CenterX - 220), right) : Random.R(left, right);
             (float bankX, float bankZ) = BankPoint(x);
             for (int step = 0; step < (relaxed ? 12 : 5); step++)
             {
                 int tile = TileAt(bankX, bankZ + step * Rules.TileSize);
                 int fx = tile % Rules.TileNx - size / 2, fz = tile / Rules.TileNx;
                 if (!FootprintFree(fx, fz, size)) continue;
-                (int doorX, int doorZ) = DoorOf(fx, fz, size, 0);
-                if (!InGrid(doorX, doorZ)) continue;
-                int door = doorX + doorZ * Rules.TileNx;
-                if (Tiles[door] is not (TileKind.Free or TileKind.Road or TileKind.PlannedRoad)) continue;
                 float cx = (fx + size / 2f) * Rules.TileSize - WorldMap.SizeX / 2, cz = (fz + size / 2f) * Rules.TileSize - WorldMap.SizeZ / 2;
                 if (Map.Height(cx, cz) < (relaxed ? 0.35f : 0.7f) || Map.Slope(cx, cz) > (relaxed ? 0.65f : 0.4f)) continue;
+                // The door faces inland (+Z) on the bank. A water wheel turns 4.55 m out from the side opposite the
+                // door and must dip in the water: it may face any way that puts open water within 4 m beyond it.
+                int dir = -1, door = -1;
+                for (int d = 0; d < (type == BType.Watermill ? 4 : 1) && dir < 0; d++)
+                {
+                    (int doorX, int doorZ) = DoorOf(fx, fz, size, d);
+                    if (!InGrid(doorX, doorZ)) continue;
+                    int candidate = doorX + doorZ * Rules.TileNx;
+                    if (Tiles[candidate] is not (TileKind.Free or TileKind.Road or TileKind.PlannedRoad)) continue;
+                    if (type == BType.Watermill)
+                    {
+                        (float ox, float oz) = d switch { 0 => (0f, 1f), 1 => (1f, 0f), 2 => (0f, -1f), _ => (-1f, 0f) };
+                        bool wet = false;
+                        foreach (float r in new[] { 4.55f, 6.5f, 8.5f }) wet |= Map.Height(cx - ox * r, cz - oz * r) < WorldMap.WaterLevel + (r < 5 ? 0.2f : 0f);
+                        if (!wet) continue;
+                    }
+                    (dir, door) = (d, candidate);
+                }
+                if (dir < 0) continue;
                 bool onRoad = Tiles[door] is TileKind.Road or TileKind.PlannedRoad;
                 pathTries++;
                 int[] link = onRoad ? Array.Empty<int>() : FindPath(door, -1, true, relaxed ? 9000 : 4000);
                 if (link == null || link.Length > (relaxed ? 150 : type == BType.TideGate ? 110 : 70)) break;
-                (tileX, tileZ) = (fx, fz);
+                (tileX, tileZ, direction) = (fx, fz, dir);
                 return true;
             }
         }
