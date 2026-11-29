@@ -2,6 +2,10 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 08:21 — Fable review #19 (physical plausibility) and first fixes
+- Fable #19 (read-only) ranked: 1 buildings float or sink on slopes (no levelling; FindSite allows slope 0.34, relaxed bank sites 0.65); 2 lorries clip lamp posts (posts 1.75 m from the tile centre); 3 carts vanish/pop at night and spawn mid-street; 4 herds walk through the 5 m folds (daytime roam 13–16 m) and folds sit flat on slopes; 5 mill races run uphill and start on mud at low tide; 6 trees stand in channels, folds, yards, wells and stalls; 7 field ditch crossed hedges and cut corners diagonally; 8 threshing floor hidden under the standing crop; 9 smoke from fixed points regardless of the model; 10 fishing boats sail through the anchored trader; 11 lanterns float over dugouts and ox carts have headlamps; 12 train floats and rails step on slopes. Also: herds on roads, market stalls allowed on fields and roads.
+- Done now: game/src/WorldView.cs (street lamps 2.2 m from the tile centre, on the verge; threshing floor placed just outside the field on the first free side; field ditch snapped to the field side facing the water, 11.5 m out, running parallel to it), game/src/Wildlife.cs (dugout torch at 1.3 m and smaller; no cart lamps before the Middle Ages; folds only where the ground slope is under 0.12).
+- Verification: build OK; seed 1000 year 150.68 --view=200,150,60: the ditch runs straight along the field side. The moved threshing floor and lamps were not seen in this shot. Items 1, 3, 4 (herds inside folds), 5, 6, 9, 10, 12 remain open.
 ## 2026-11-29 07:45 — Moving parts checked (no code change)
 - Wheel in motion: a recording at seed 1000 year 150 (--view=84,112,18 --azimuth=60), frames every 0.5 s: the paddles move while the hub and axle stub stay put, so the centred wheel turns on its axle.
 - Other generated moving parts: windmill_sails and 	idegate_door are flat cards already centred on the origin (bounds +-7 m and +-2.3 m), so they turn and slide correctly.

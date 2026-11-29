@@ -1487,10 +1487,14 @@ void fragment() {
                 // A ditch from the nearest water to the field's nearest corner, then along that edge of the field.
                 if (NearestWater(s, b.X, b.Z, 70f) is not Vector2 w) continue;
                 ditches++;
+                // Snap to the field side that faces the water (fields are square to their rotation), just outside its hedge line.
                 var centre = new Vector2(b.X, b.Z);
                 Vector2 toWater = (w - centre).Normalized();
+                Vector2 ax = new(MathF.Cos(b.Rotation), -MathF.Sin(b.Rotation)), az = new(MathF.Sin(b.Rotation), MathF.Cos(b.Rotation));
+                float ux = toWater.Dot(ax), uz = toWater.Dot(az);
+                toWater = MathF.Abs(ux) > MathF.Abs(uz) ? ax * MathF.Sign(ux) : az * MathF.Sign(uz);
                 Vector2 side = new(-toWater.Y, toWater.X);
-                Vector2 edge = centre + toWater * 10.2f;
+                Vector2 edge = centre + toWater * 11.5f;
                 Dig(w, edge);
                 Dig(edge - side * 9.5f, edge + side * 9.5f);
             }
@@ -1516,7 +1520,8 @@ void fragment() {
                     byte side = s.Tiles[i + dx + dz * nx];
                     if (side is TileKind.Road or TileKind.PlannedRoad or TileKind.Blocked) continue;
                     float cx = (x + 0.5f) * Rules.TileSize - WorldMap.SizeX / 2, cz = (z + 0.5f) * Rules.TileSize - WorldMap.SizeZ / 2;
-                    float px = cx + dx * 1.75f, pz = cz + dz * 1.75f;
+                    // On the verge, clear of a 2 m lorry keeping to its side of the road.
+                    float px = cx + dx * 2.2f, pz = cz + dz * 2.2f;
                     // The arm reaches back over the street.
                     var basis = new Basis(Vector3.Up, MathF.Atan2(-dx, -dz));
                     spots.Add(new Transform3D(basis, new Vector3(px, _map.Height(px, pz), pz)));
@@ -1945,10 +1950,16 @@ void fragment() {
                     // As the field is cut, the grain is threshed and winnowed on a floor in its corner.
                     if (b.Harvested > 0.2f && floors < 16)
                     {
-                        var at = new Vector3(b.X, 0, b.Z) + new Vector3(5.5f, 0, 5.5f).Rotated(Vector3.Up, yaw);
-                        at.Y = _map.Height(at.X, at.Z);
-                        Ensure(_floors, floors + 1);
-                        _floors.SetInstanceTransform(floors++, new Transform3D(new Basis(Vector3.Up, yaw), at));
+                        // Just outside the field (not under the standing crop), on the first open side.
+                        foreach (Vector3 local in new[] { new Vector3(12.8f, 0, 5f), new Vector3(-12.8f, 0, 5f), new Vector3(5f, 0, 12.8f), new Vector3(5f, 0, -12.8f) })
+                        {
+                            var at = new Vector3(b.X, 0, b.Z) + local.Rotated(Vector3.Up, yaw);
+                            if (s.Tiles.Length > 0 && s.Tiles[Simulation.TileAt(at.X, at.Z)] != TileKind.Free) continue;
+                            at.Y = _map.Height(at.X, at.Z);
+                            Ensure(_floors, floors + 1);
+                            _floors.SetInstanceTransform(floors++, new Transform3D(new Basis(Vector3.Up, yaw), at));
+                            break;
+                        }
                     }
                 }
                 Basis cropBasis = GroundBasis(b.X, b.Z, yaw, growth);

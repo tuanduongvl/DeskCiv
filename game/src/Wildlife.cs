@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using DeskCiv.Sim;
 using Godot;
 
@@ -342,7 +342,8 @@ void fragment() { ALBEDO = COLOR.rgb * texture(albedo, UV).rgb; }";
                     int tx = Math.Clamp((int)((x + dx + WorldMap.SizeX / 2) / Rules.TileSize), 0, Rules.TileNx - 1), tz = Math.Clamp((int)((z + dz + WorldMap.SizeZ / 2) / Rules.TileSize), 0, Rules.TileNz - 1);
                     clear &= tiles[tx + tz * Rules.TileNx] == TileKind.Free;
                 }
-                if (!clear) continue;
+                // ...and on nearly level ground, or the flat ring half sinks into the slope.
+                if (!clear || _map.Slope(x, z) > 0.12f) continue;
                 float yaw = MathF.Atan2(_centerX - x, _centerZ - z) - MathF.PI / 2;
                 _foldMesh.SetInstanceTransform(shown++, new Transform3D(new Basis(Vector3.Up, yaw), new Vector3(x, _map.Height(x, z) - 0.05f, z)));
             }
@@ -588,7 +589,8 @@ void fragment() { ALBEDO = COLOR.rgb * texture(albedo, UV).rgb; }";
         for (int i = 0; i < _boats.Mesh.VisibleInstanceCount && n < _lights.InstanceCount; i++)
         {
             ref Agent b = ref _boats.Agents[i];
-            _lights.SetInstanceTransform(n, new Transform3D(Basis.Identity.Scaled(Vector3.One * 0.9f), new Vector3(b.X, Tide + 2.6f, b.Z)));
+            // A torch held low in a dugout; a lantern on the mast of a sailing boat.
+            _lights.SetInstanceTransform(n, new Transform3D(Basis.Identity.Scaled(Vector3.One * (_era < 2 ? 0.6f : 0.9f)), new Vector3(b.X, Tide + (_era < 2 ? 1.3f : 2.6f), b.Z)));
             _lights.SetInstanceColor(n++, lantern);
         }
         for (int which = 0; which < 2; which++)
@@ -600,6 +602,8 @@ void fragment() { ALBEDO = COLOR.rgb * texture(albedo, UV).rgb; }";
             {
                 ref Agent a = ref f.Agents[i];
                 if (a.TX < 0) continue;
+                // Ox carts carry no lamps; horse carts hang theirs at the front of the cart, lorries have headlamps.
+                if (!lorry && _era < 4) continue;
                 var forward = new Vector3(MathF.Sin(a.Yaw), 0, MathF.Cos(a.Yaw));
                 var right = new Vector3(forward.Z, 0, -forward.X);
                 float y = _map.Height(a.HomeX, a.HomeZ) + (lorry ? 0.9f : 1.6f);
