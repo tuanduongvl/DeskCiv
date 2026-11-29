@@ -2,6 +2,12 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 09:31 — No trees in channels or wells; smoke from each model's chimney (Fable #19 items 6 and 9)
+- Files: game/src/WorldView.cs:
+  - _clearCells (2 m cells): each channel segment clears 1.5 m round it and each well, water hole or fountain 2.5 m; UpdateTrees skips trees whose trunk falls in a cleared cell; trees are redrawn when the road update clears new cells.
+  - Smoke source from era 1 for huts, bakeries and smithies is the model's highest vertex (its chimney, or the top of a round thatched roof), cached per mesh and scaled for renewed houses; replaces fixed offsets (4.3 m centre, bakery 2.3 m side, smithy corner).
+  - Smoke shader alpha raised (edge fade exponent 0.8, x2.2, capped 0.85): after the earlier soft-edge change, village chimney smoke was almost invisible by day (156 puffs placed in winter year 150 but none seen).
+- Verification: build OK; seed 1000 year 150.8 08:00 --look=Hut: a white puff rises from the hut's chimney. Smoke is still faint against the white winter sky. Trees-in-channels not checked on screen.
 ## 2026-11-29 08:58 — Buildings sit on slopes properly: lowest corner plus a stone plinth (Fable #19 item 1)
 - Files: game/src/WorldView.cs (in UpdateBuildings, from era 1, for all buildings except fields, vineyards, quarries, dikes, tide gates, windmills and watermills: the model stands at its lowest footprint corner (80% of the plot); where the corners differ by more than 0.25 m a stone plinth fills the downhill gap, at most 1.2 m tall, the rest of the slope taken by digging the uphill side in; moving parts and props use the same height; logs plinth count and the tallest), game/src/MeshKit.cs (new Plinth: a unit block of dark coursed stone).
 - Before: every model stood level at its centre height, so on a 0.2 slope a 12 m building floated over 1 m on one side and sank on the other.

@@ -171,7 +171,7 @@ uniform vec3 tone = vec3(0.86, 0.85, 0.82);
 global uniform float daylight;
 // Smoke is unshaded, so it is dimmed by hand at night to match the moonlit scene.
 // Edges facing away from the eye fade out, so a puff is a soft round cloud rather than a flat disc.
-void fragment() { ALBEDO = mix(tone, vec3(0.93), COLOR.r) * (0.35 + 0.65 * daylight); ALPHA = COLOR.a * pow(clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), 1.6) * 1.5; }";
+void fragment() { ALBEDO = mix(tone, vec3(0.93), COLOR.r) * (0.35 + 0.65 * daylight); ALPHA = clamp(COLOR.a * pow(clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), 0.8) * 2.2, 0.0, 0.85); }";
 
     private const string MovingShader = @"
 shader_type spatial;
@@ -514,6 +514,7 @@ void fragment() {
     private StandardMaterial3D _vertexColors;
     private ShaderMaterial _fieldMaterial;
     private NoiseTexture2D _noiseTexture;
+    private readonly Dictionary<Mesh, Vector3> _smokeTops = new();
     private MultiMesh _cairns, _waterHoles, _earlySites, _hutYards, _floors, _plinths;
     private const int MaxPlinths = 256;
     private int _lastPlinths = -1;
@@ -1416,11 +1417,23 @@ void fragment() {
         _terrain.SetShaderParameter("road_style", s.Era >= 7 ? 2f : s.Era >= 4 ? 1f : 0f);
         _terrain.SetShaderParameter("street_style", s.Era >= 6 ? 2f : s.Era >= 5 ? 1f : 0f);
         UpdateStreetLamps(s);
+        int cleared = _clearCells.Count;
         UpdateWaterSupply(s);
         UpdateChannels(s);
+        // Trees are redrawn when wells or channels took new ground (cells are only ever added).
+        if (_clearCells.Count != cleared) _treeVersion = -1;
     }
 
     private MultiMesh _channels;
+    /// <summary>2 m cells taken by dug channels and wells: no tree is drawn with its trunk in one.</summary>
+    private readonly HashSet<long> _clearCells = new();
+    private static long Cell(float x, float z) => ((long)MathF.Floor(x / 2f) << 32) ^ (uint)(int)MathF.Floor(z / 2f);
+    private void Clear(float x, float z, float radius)
+    {
+        for (float dx = -radius; dx <= radius; dx += 2f)
+        for (float dz = -radius; dz <= radius; dz += 2f)
+            _clearCells.Add(Cell(x + dx, z + dz));
+    }
     private int _lastChannelSegments = -1;
     private const int MaxChannelSegments = 1200;
 
@@ -1476,6 +1489,7 @@ void fragment() {
                 float h0 = _map.Height(p.X - dir.X, p.Y - dir.Y), h1 = _map.Height(p.X + dir.X, p.Y + dir.Y);
                 var basis = new Basis(Vector3.Up, yaw) * new Basis(Vector3.Right, -MathF.Atan2(h1 - h0, 2f));
                 _channels.SetInstanceTransform(n++, new Transform3D(basis, new Vector3(p.X, (h0 + h1) / 2 + 0.04f, p.Y)));
+                Clear(p.X, p.Y, 1.5f);
             }
         }
         foreach (BuildingView b in s.Buildings)
@@ -1593,6 +1607,7 @@ void fragment() {
                 if (s.Era >= 4) _fountains.SetInstanceTransform(fountains++, spot);
                 else if (s.Era >= 2) _wells.SetInstanceTransform(wells++, spot);
                 else _waterHoles.SetInstanceTransform(holes++, spot);
+                Clear(at.X, at.Z, 2.5f);
             }
         // Landmark lots are chosen and kept by the simulation, so they never move and nobody walks through them.
         Vector3 LotCentre(Simulation.Landmark l)
@@ -2125,11 +2140,13 @@ void fragment() {
                 : b.Type == BType.Smithy
                 ? new Vector3(b.X, _map.Height(b.X, b.Z) + 5.2f, b.Z) + new Vector3(3.6f, 0, -2.0f).Rotated(Vector3.Up, b.Rotation)
                 : new Vector3(b.X, _map.Height(b.X, b.Z) + 4.3f, b.Z);
-            // 20th-century models are taller: the smoke leaves from the roof line instead of inside the walls.
-            if (s.Era >= 7 && b.Type is BType.Hut or BType.Bakery && _buildings[(int)b.Type].Mesh is Mesh tall)
+            // From the New Stone Age the smoke leaves the model's own highest point: its chimney, or the smoke hole at the
+            // top of a round thatched roof, whatever the era's model looks like.
+            if (s.Era >= 1 && b.Type is BType.Hut or BType.Bakery or BType.Smithy && _buildings[(int)b.Type].Mesh is Mesh model)
             {
-                float top = tall.GetAabb().End.Y * (b.Renewed ? 1.22f : 1f) - 0.3f;
-                source = new Vector3(b.X, _map.Height(b.X, b.Z) + top, b.Z);
+                if (!_smokeTops.TryGetValue(model, out Vector3 top)) _smokeTops[model] = top = HighestPoint(model);
+                float grow = b.Renewed ? 1.12f : 1f, lift = b.Renewed ? 1.22f : 1f;
+                source = new Vector3(b.X, _map.Height(b.X, b.Z), b.Z) + new Vector3(top.X * grow, top.Y * lift - 0.2f, top.Z * grow).Rotated(Vector3.Up, b.Rotation);
             }
             for (int k = 0; k < count && puffs < MaxPuffs; k++)
             {
@@ -2224,8 +2241,8 @@ void fragment() {
                     _fallingTrees.Add((xs[i], zs[i], 0, scale, i * 1.7f));
                 continue;
             }
-            // Nothing grows out of the cave rock.
-            if (InCaveRock(s, xs[i], zs[i])) continue;
+            // Nothing grows out of the cave rock, in a channel, or in a well.
+            if (InCaveRock(s, xs[i], zs[i]) || _clearCells.Contains(Cell(xs[i], zs[i]))) continue;
             var basis = new Basis(Vector3.Up, i * 2.4f).Scaled(new Vector3(scale, scale, scale));
             // Pines on the hills, broadleaf and birch on the lowlands.
             float ground = _map.Height(xs[i], zs[i]);
