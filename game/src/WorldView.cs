@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using DeskCiv.Sim;
 using Godot;
@@ -1424,7 +1424,7 @@ void fragment() {
         if (_clearCells.Count != cleared) _treeVersion = -1;
     }
 
-    private MultiMesh _channels;
+    private MultiMesh _channels, _bridges;
     /// <summary>2 m cells taken by dug channels and wells: no tree is drawn with its trunk in one.</summary>
     private readonly HashSet<long> _clearCells = new();
     private static long Cell(float x, float z) => ((long)MathF.Floor(x / 2f) << 32) ^ (uint)(int)MathF.Floor(z / 2f);
@@ -1458,10 +1458,49 @@ void fragment() {
         return best;
     }
 
+    /// <summary>Open-water points round (x, z): the first one met in each of 32 directions within reach, nearest first.</summary>
+    private List<Vector2> WaterAround(WorldSnapshot s, float x, float z, float reach)
+    {
+        var found = new List<(float D, Vector2 P)>();
+        for (int k = 0; k < 32; k++)
+        {
+            float a = k * MathF.Tau / 32, dx = MathF.Cos(a), dz = MathF.Sin(a);
+            for (float d = 1; d <= reach; d += 1.5f)
+                if (OpenWater(s, x + dx * d, z + dz * d)) { found.Add((d, new Vector2(x + dx * d, z + dz * d))); break; }
+        }
+        found.Sort((p, q) => p.D.CompareTo(q.D));
+        return found.ConvertAll(f => f.P);
+    }
+
+    /// <summary>
+    /// Whether a straight channel from <paramref name="from"/> to <paramref name="to"/> can be dug: it may not pass
+    /// buildings, rails or other fields (the mill's own plot near <paramref name="keep"/> excepted) and may cross at
+    /// most <paramref name="maxRoads"/> road tiles, where it runs under a plank bridge.
+    /// </summary>
+    private bool CanDig(WorldSnapshot s, Vector2 from, Vector2 to, Vector2? keep, int maxRoads)
+    {
+        if (s.Tiles.Length == 0) return true;
+        Vector2 d = to - from;
+        float length = d.Length();
+        int roads = 0, lastRoad = -1;
+        for (float t = 0.5f; t < length; t += 1f)
+        {
+            Vector2 p = from + d / length * t;
+            if (OpenWater(s, p.X, p.Y)) continue;
+            if (keep is Vector2 k && (p - k).Length() < 7f) continue;
+            int tile = Simulation.TileAt(p.X, p.Y);
+            byte kind = s.Tiles[tile];
+            if (kind is TileKind.Building or TileKind.Rail or TileKind.Field) return false;
+            if (kind is TileKind.Road or TileKind.PlannedRoad && tile != lastRoad) { roads++; lastRoad = tile; }
+        }
+        return roads <= maxRoads;
+    }
+
     /// <summary>
     /// Dug channels: a mill race from open water to every water wheel that stands back from the bank, and from the
     /// Bronze Age irrigation ditches from the water to the fields near it, running along each field's edge.
-    /// Segments are not drawn over buildings or roads (the water passes under them in a culvert).
+    /// A channel is only dug where its whole course is clear (see <see cref="CanDig"/>), so none ends in mid-field;
+    /// where it crosses a street it runs under a plank bridge.
     /// </summary>
     private void UpdateChannels(WorldSnapshot s)
     {
@@ -1469,27 +1508,34 @@ void fragment() {
         {
             _channels = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = MeshKit.ChannelSegment(), InstanceCount = MaxChannelSegments, VisibleInstanceCount = 0 };
             AddChild(new MultiMeshInstance3D { Multimesh = _channels, MaterialOverride = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 0.4f }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+            _bridges = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, Mesh = MeshKit.PlankBridge(), InstanceCount = 128, VisibleInstanceCount = 0 };
+            AddChild(new MultiMeshInstance3D { Multimesh = _bridges, MaterialOverride = new StandardMaterial3D { VertexColorUseAsAlbedo = true } });
         }
-        int n = 0, races = 0, ditches = 0, skipped = 0;
-        void Dig(Vector2 from, Vector2 to, Vector2? keep = null)
+        int n = 0, bridges = 0, races = 0, ditches = 0, dry = 0;
+        void Dig(Vector2 from, Vector2 to)
         {
             Vector2 d = to - from;
             float length = d.Length();
             if (length < 1f) return;
+            Vector2 dir = d / length;
             float yaw = MathF.Atan2(d.X, d.Y);
-            for (float t = 1f; t < length && n < MaxChannelSegments; t += 2f)
+            int lastBridge = -1;
+            for (float t = 1f; t < length + 0.9f && n < MaxChannelSegments; t += 2f)
             {
-                Vector2 p = from + d / length * t;
-                byte tile = s.Tiles.Length > 0 ? s.Tiles[Simulation.TileAt(p.X, p.Y)] : TileKind.Free;
-                // The race runs right up to its wheel, through the mill's own plot.
-                bool own = keep is Vector2 k && (p - k).Length() < 7f;
-                if ((!own && tile is TileKind.Building or TileKind.Road or TileKind.PlannedRoad or TileKind.Rail) || OpenWater(s, p.X, p.Y)) { skipped++; continue; }
+                Vector2 p = from + dir * Math.Min(t, length - 0.5f);
+                if (OpenWater(s, p.X, p.Y)) continue;
                 // Tilt each length to the slope along its course, so it lies on the bank instead of half buried.
-                Vector2 dir = d / length;
                 float h0 = _map.Height(p.X - dir.X, p.Y - dir.Y), h1 = _map.Height(p.X + dir.X, p.Y + dir.Y);
                 var basis = new Basis(Vector3.Up, yaw) * new Basis(Vector3.Right, -MathF.Atan2(h1 - h0, 2f));
-                _channels.SetInstanceTransform(n++, new Transform3D(basis, new Vector3(p.X, (h0 + h1) / 2 + 0.04f, p.Y)));
+                var at = new Vector3(p.X, (h0 + h1) / 2 + 0.04f, p.Y);
+                _channels.SetInstanceTransform(n++, new Transform3D(basis, at));
                 Clear(p.X, p.Y, 1.5f);
+                int tile = s.Tiles.Length > 0 ? Simulation.TileAt(p.X, p.Y) : -1;
+                if (tile >= 0 && s.Tiles[tile] is TileKind.Road or TileKind.PlannedRoad && tile != lastBridge && bridges < 128)
+                {
+                    lastBridge = tile;
+                    _bridges.SetInstanceTransform(bridges++, new Transform3D(new Basis(Vector3.Up, yaw), at + Vector3.Up * 0.06f));
+                }
             }
         }
         foreach (BuildingView b in s.Buildings)
@@ -1497,29 +1543,43 @@ void fragment() {
             if (!b.Built) continue;
             if (b.Type == BType.Watermill)
             {
-                // The wheel turns 4.55 m out from the water-side gable; feed it from the nearest open water.
+                // The wheel turns 4.55 m out from the water-side gable; feed it from the nearest water with a clear course.
                 var wheel = new Vector2(b.X, b.Z) + new Vector2(MathF.Sin(b.Rotation), MathF.Cos(b.Rotation)) * -4.55f;
-                if (!OpenWater(s, wheel.X, wheel.Y) && NearestWater(s, wheel.X, wheel.Y, 160f) is Vector2 w) { Dig(w, wheel + (w - wheel).Normalized() * 2.5f, wheel); races++; }
+                if (OpenWater(s, wheel.X, wheel.Y)) continue;
+                bool dug = false;
+                foreach (Vector2 w in WaterAround(s, wheel.X, wheel.Y, 160f))
+                {
+                    Vector2 end = wheel + (w - wheel).Normalized() * 2.5f;
+                    if (!CanDig(s, w, end, wheel, 3)) continue;
+                    Dig(w, end);
+                    races++;
+                    dug = true;
+                    break;
+                }
+                if (!dug) dry++;
             }
             else if (b.Type == BType.Field && s.Era >= 2)
             {
-                // A ditch from the nearest water to the field's nearest corner, then along that edge of the field.
-                if (NearestWater(s, b.X, b.Z, 70f) is not Vector2 w) continue;
-                ditches++;
-                // Snap to the field side that faces the water (fields are square to their rotation), just outside its hedge line.
+                // A feeder from the water to the middle of the field side facing it, then a ditch along that side.
                 var centre = new Vector2(b.X, b.Z);
-                Vector2 toWater = (w - centre).Normalized();
                 Vector2 ax = new(MathF.Cos(b.Rotation), -MathF.Sin(b.Rotation)), az = new(MathF.Sin(b.Rotation), MathF.Cos(b.Rotation));
-                float ux = toWater.Dot(ax), uz = toWater.Dot(az);
-                toWater = MathF.Abs(ux) > MathF.Abs(uz) ? ax * MathF.Sign(ux) : az * MathF.Sign(uz);
-                Vector2 side = new(-toWater.Y, toWater.X);
-                Vector2 edge = centre + toWater * 11.5f;
-                Dig(w, edge);
-                Dig(edge - side * 9.5f, edge + side * 9.5f);
+                foreach (Vector2 w in WaterAround(s, b.X, b.Z, 70f))
+                {
+                    Vector2 toWater = (w - centre).Normalized();
+                    float ux = toWater.Dot(ax), uz = toWater.Dot(az);
+                    toWater = MathF.Abs(ux) > MathF.Abs(uz) ? ax * MathF.Sign(ux) : az * MathF.Sign(uz);
+                    Vector2 side = new(-toWater.Y, toWater.X), edge = centre + toWater * 11.5f;
+                    if (!CanDig(s, w, edge, null, 2) || !CanDig(s, edge - side * 9.5f, edge + side * 9.5f, null, 0)) continue;
+                    Dig(w, edge);
+                    Dig(edge - side * 9.5f, edge + side * 9.5f);
+                    ditches++;
+                    break;
+                }
             }
         }
         _channels.VisibleInstanceCount = n;
-        if (n != _lastChannelSegments) GD.Print($"DeskCiv: channels: {races} mill races, {ditches} field ditches, {n} segments, {skipped} skipped");
+        _bridges.VisibleInstanceCount = bridges;
+        if (n != _lastChannelSegments) GD.Print($"DeskCiv: channels: {races} mill races ({dry} without a clear course), {ditches} field ditches, {n} segments, {bridges} bridges");
         _lastChannelSegments = n;
     }
 

@@ -1683,6 +1683,15 @@ public sealed class MeshKit
         return m.Build();
     }
 
+    /// <summary>A plank footbridge over a 1.6 m channel, along local X (across a channel running along +Z).</summary>
+    public static ArrayMesh PlankBridge()
+    {
+        var m = new MeshKit();
+        Color plank = new(0.5f, 0.38f, 0.24f);
+        for (int i = 0; i < 6; i++) m.Box(new Vector3(0, 0.06f, -1.25f + i * 0.5f), new Vector3(2.6f, 0.08f, 0.44f), plank.Darkened(i % 2 * 0.08f));
+        return m.Build();
+    }
+
     /// <summary>A beaten-earth threshing floor: a round trodden patch with spread straw, a heap of chaff and a heap of clean grain.</summary>
     public static ArrayMesh ThreshingFloor()
     {

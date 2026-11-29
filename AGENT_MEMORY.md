@@ -2,6 +2,12 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 10:20 — No dead-end channels: only whole, clear courses are dug (user feedback)
+- User: shots still showed channel stubs not connected to anything.
+- Cause: segments over buildings, roads and rail were skipped ("culverts"), so a route through the village left loose pieces and a field's edge ditch could stand alone when its feeder was skipped.
+- Files: game/src/WorldView.cs (WaterAround: the first water point in each of 32 directions, nearest first; CanDig: a straight course may not pass buildings, rails or fields (the mill's own plot near the wheel excepted) and may cross at most 3 road tiles for a mill race, 2 for a field feeder and none for the edge ditch; UpdateChannels tries water points nearest first and digs only a course that passes, drawing every segment, with a plank bridge where it crosses a street; no course means no channel), game/src/MeshKit.cs (new PlankBridge).
+- Result at seed 1000 year 150: 1 mill race (bank mill), 4 field ditches, 51 segments, 0 bridges; the inland mill has no clear course, so its wheel now stands dry (an inland watermill is itself a placement problem; see FindBankSite and drained polders).
+- Verification: build OK; three views at year 150.2 show no channel stubs.
 ## 2026-11-29 10:00 — Herds keep to their side of the fold fence; fishing boats steer round the trader (Fable #19 items 4 and 10)
 - Files: game/src/Wildlife.cs (_shownFolds/FoldAt: by day a farm animal's new target inside 6.5 m of a shown fold is moved out to 6.5 m; folded (night, winter) targets stay within 3.5 m of the fold centre (ring is 5 m); fishing boats within 14 m of the anchored trading ship ease to at least 9 m from its lane, blended by distance so they veer instead of jumping).
 - Verification: build OK; seed 1000 year 65.02 spring --view=170,170,110: cattle graze outside the folds. Animals still cross the fence line when moving between inside (night) and outside (day). The boat-trader avoidance was not seen on screen (the trader visits rarely).
