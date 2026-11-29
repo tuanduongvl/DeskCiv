@@ -2,6 +2,10 @@
 
 Hand-off record shared between agents. Newest entries first. Do not overwrite prior entries or record secrets.
 
+## 2026-11-29 07:45 — Moving parts checked (no code change)
+- Wheel in motion: a recording at seed 1000 year 150 (--view=84,112,18 --azimuth=60), frames every 0.5 s: the paddles move while the hub and axle stub stay put, so the centred wheel turns on its axle.
+- Other generated moving parts: windmill_sails and 	idegate_door are flat cards already centred on the origin (bounds +-7 m and +-2.3 m), so they turn and slide correctly.
+- Procedural moving parts against the realistic t2 bodies (smithy_t2 z up to 2.8, winery_t2 z up to 2.7, mill_t2 z up to 2.8): the hammer (z 3.0), wine press (z 4.0) and quern (z 4.4) all stand just in front of the facade, which is plausible. The wine press vat touches the wall corner in one view.
 ## 2026-11-29 07:14 — Water wheel turns on its axle; mill races and irrigation ditches (user request)
 - User: the water wheel turned off its axle and did not stand at the water's edge; dig a channel to it if needed, and dig channels through the land for irrigation.
 - Cause of the wobble: the generated watermill_wheel model stands on the ground (y 0 to 6, hub at y 3), but the moving part spins about the model origin, so the wheel orbited its bottom edge and sat 3 m too high. Fix: game/src/MeshKit.cs Centred() copies a model with its bounding-box centre at the origin; the watermill's moving part uses it (axis was already right: local Z).
